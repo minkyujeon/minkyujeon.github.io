@@ -531,7 +531,8 @@ function hbars(el, rows, o) {
     const Hh = top + rowH * rows.length + bottom;
     const svg = svgRoot(el, W, Hh, o.label);
     const xs = (v) => L + v / o.max * (W - L - R);
-    const tstep = (W - L - R) / (o.ticks.length - 1) < 30 ? 2 : 1; // phone: every other tick so labels do not touch
+    const gaps = o.ticks.length - 1; let tstep = 1; // phone: thin the ticks so labels stay at least 30 px apart
+    while (tstep < gaps && ((W - L - R) / gaps * tstep < 30 || gaps % tstep)) tstep++;
     o.ticks.filter((_, i) => i % tstep === 0).forEach((t) => { S("line", { x1: xs(t), x2: xs(t), y1: top, y2: top + rowH * rows.length, stroke: C.grid }, svg); T(svg, xs(t), top + rowH * rows.length + 15, o.tickfmt ? o.tickfmt(t) : t, { "text-anchor": "middle", "font-size": 11.5, fill: C.muted }); });
     rows.forEach((r, i) => {
       const y = top + rowH * i, h = rowH - 14;
@@ -569,7 +570,7 @@ Object.entries(FUNNELS).forEach(([t, rows]) => {
   const draw = chart($("#funnel-" + t), (el, W) => {
     // wide: labels left of the bars; narrow: wrapped labels above each bar
     const narrow = W < 640, L = narrow ? 0 : Math.min(400, W * 0.44), R = 70, h = narrow ? 16 : 22;
-    const labs = rows.map(([lab]) => wrap(lab, narrow ? Math.floor(W / 6.6) : 52));
+    const labs = rows.map(([lab]) => wrap(lab, narrow ? Math.floor(W / 6.6) : Math.min(52, Math.floor((L - 16) / 6.8))));
     const hs = labs.map((ls) => narrow ? ls.length * 14 + h + 14 : Math.max(34, ls.length * 14 + 8));
     const Hh = hs.reduce((a, b) => a + b, 0) + 6;
     const svg = svgRoot(el, W, Hh, `How the ${t} list was built`);
@@ -634,18 +635,20 @@ function matrix(t) {
   const el = $("#mx-" + t); if (!el) return;
   const spec = MX[t], rows = D.checks[t], keys = D.keys[t], n = rows.length;
   chart(el, (el, Wc) => {
-    // narrow screens: keep one label column and move criterion details into a legend below
+    // narrow screens: each row label sits on its own line above the row, so the cells span the full width
+    // (no sideways scrolling), and criterion details move into a legend below
     const narrow = Wc < 700, notes = [];
-    const W = narrow ? Math.max(Wc, 560) : Math.max(780, Wc), LW = narrow ? 150 : Math.min(470, W * 0.45), RW = 62, rowH = 20, cw = (W - LW - RW) / n;
+    const W = narrow ? Wc : Math.max(780, Wc), LW = narrow ? 0 : Math.min(470, W * 0.45), RW = narrow ? 58 : 62, rowH = narrow ? 15 : 20, lh = narrow ? 15 : 0, pitch = rowH + lh, cw = (W - LW - RW) / n;
     const SUF = { "Human": " · human", "Mouse": " · mouse", "Full receptor": "", "Human crop": " · human", "Mouse crop": " · mouse", "Wild type": " vs WT", "Peptide-free": " vs no peptide" };
-    const nk = spec.keys.length, top = 44, gapR = 1.6;
-    const y0 = top, yC = top + (nk + gapR) * rowH;
-    const Hh = yC + 4 * rowH + 40;
+    const nk = spec.keys.length, top = 44;
+    const y0 = top, yC = top + nk * pitch + 32, yEnd = yC + 4 * pitch;
+    const ky = (i) => y0 + i * pitch + lh, cy = (i) => yC + i * pitch + lh; // top of each row's cells
+    const Hh = yEnd + 40;
     const svg = S("svg", { width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, class: "mx", role: "img", "aria-label": `${t} ranking keys and predictor checks for each of ${n} submitted designs` }, el);
     const cx = [6, LW * 0.3, LW * 0.44], cxC = [6, LW * 0.24, LW * 0.47];
     const head = (y, labels) => labels.forEach(([x, s, a]) => T(svg, x, y, s, { class: "hd", "text-anchor": a || "start" }));
     if (narrow) {
-      head(y0 - 26, [[6, "Ranked by"], [LW, "Submitted designs"], [W - RW / 2, "Count", "middle"]]);
+      head(y0 - 26, [[6, "Ranked by"], [W - RW / 2, "Count", "middle"]]);
       head(yC - 8, [[6, "Predictor check"], [W - RW / 2, "Passed", "middle"]]);
     } else {
       head(y0 - 26, [[cx[0], "Ranked by"], [cx[1], "Criterion"], [cx[2], "Description"], [LW, "Submitted designs"], [W - RW / 2, "Count", "middle"]]);
@@ -654,8 +657,8 @@ function matrix(t) {
     // key rows: labels
     const seqRange = {};
     spec.keys.forEach(([lab, crit, desc, kind, col], i) => {
-      const y = y0 + i * rowH + rowH / 2 + 4;
-      T(svg, cx[0], y, lab, { class: "lbl" });
+      const y = ky(i) + rowH / 2 + 4;
+      T(svg, cx[0], narrow ? ky(i) - 3 : y, lab, { class: "lbl" });
       if (!narrow) T(svg, cx[1], y, crit, { class: crit === "list rule" ? "" : "crit", "font-style": crit === "list rule" ? "italic" : "normal", fill: crit === "list rule" ? C.muted : C.deep });
       const vals = keys.map((k) => k[col]);
       const critTxt = crit === "list rule" ? "list rule" : "criterion " + crit;
@@ -692,8 +695,8 @@ function matrix(t) {
       }
     });
     spec.checks.forEach((c, i) => {
-      const y = yC + i * rowH + rowH / 2 + 4;
-      if (narrow) T(svg, 6, y, c[1] + SUF[c[0]]);
+      const y = cy(i) + rowH / 2 + 4;
+      if (narrow) T(svg, 6, cy(i) - 3, c[1] + SUF[c[0]]);
       else c.forEach((s, j) => T(svg, cxC[j], y, s));
       T(svg, W - RW / 2, y, `${rows.filter((r) => r[2 + i] === 1).length} / ${n}`, { "text-anchor": "middle" });
     });
@@ -707,11 +710,11 @@ function matrix(t) {
         else if (kind === "bin") fill = v === "1" ? C.pass : C.fail;
         else if (kind.startsWith("cat:")) fill = Object.fromEntries(kind.slice(4).split(",").map((p) => p.split("=")))[v];
         else { const [lo, hi] = seqRange[i]; const tv = kind === "seqlog" ? Math.log(Number(v)) : Number(v); fill = SEQ(hi > lo ? (tv - lo) / (hi - lo) : 1); }
-        S("rect", { class: "cell", x, y: y0 + i * rowH, width: cw, height: rowH, fill }, g);
-        if (mark) T(g, x + cw / 2, y0 + i * rowH + rowH / 2 + 4, "–", { "text-anchor": "middle", "font-size": 11, fill: "#5b6764" });
+        S("rect", { class: "cell", x, y: ky(i), width: cw, height: rowH, fill }, g);
+        if (mark) T(g, x + cw / 2, ky(i) + rowH / 2 + 4, "–", { "text-anchor": "middle", "font-size": 11, style: narrow ? "font-size:8px" : "", fill: "#5b6764" });
       });
-      for (let i = 0; i < 4; i++) S("rect", { class: "cell", x, y: yC + i * rowH, width: cw, height: rowH, fill: r[2 + i] ? C.pass : C.fail }, g);
-      S("rect", { x, y: y0, width: cw, height: yC + 4 * rowH - y0, fill: "transparent" }, g);
+      for (let i = 0; i < 4; i++) S("rect", { class: "cell", x, y: cy(i), width: cw, height: rowH, fill: r[2 + i] ? C.pass : C.fail }, g);
+      S("rect", { x, y: y0, width: cw, height: yEnd - y0, fill: "transparent" }, g);
       tip(g, () => {
         const kl = spec.keys.map(([lab, , , kind, col]) => `<div class="row"><span>${lab}</span><b>${keyText(kind, lab, keys[j][col])}</b></div>`).join("");
         const cl = spec.checks.map((c, i) => `<div class="row"><span>${c[0]} · ${c[1]}</span><b>${r[2 + i] ? "✓ pass" : "✗ no pass"}</b></div>`).join("");
@@ -722,11 +725,12 @@ function matrix(t) {
     });
     // top-20 divider + axis
     const xd = LW + 20 * cw;
-    [[y0, y0 + nk * rowH], [yC, yC + 4 * rowH]].forEach(([a, b]) => S("line", { x1: xd, x2: xd, y1: a - 3, y2: b + 3, stroke: "#3b4a4d", "stroke-width": 1.4, "stroke-dasharray": "3 2.5" }, svg));
-    T(svg, xd - 6, y0 - 6, "← tested (top 20)", { "text-anchor": "end", "font-size": 11, "font-style": "italic", fill: "#3b4a4d" });
+    const segs = narrow ? [...spec.keys.map((_, i) => [ky(i), ky(i) + rowH]), ...[0, 1, 2, 3].map((i) => [cy(i), cy(i) + rowH])] : [[y0, y0 + nk * rowH], [yC, yC + 4 * rowH]];
+    segs.forEach(([a, b]) => S("line", { x1: xd, x2: xd, y1: a - (narrow ? 1 : 3), y2: b + (narrow ? 1 : 3), stroke: "#3b4a4d", "stroke-width": 1.4, "stroke-dasharray": "3 2.5" }, svg));
+    T(svg, xd - 6, y0 - 6, "← top 20", { "text-anchor": "end", "font-size": 11, "font-style": "italic", fill: "#3b4a4d" });
     T(svg, xd + 6, y0 - 6, "backups →", { "font-size": 11, "font-style": "italic", fill: "#3b4a4d" });
-    [1, 5, 10, 15, 20, 25, 30, 35, n].forEach((k) => T(svg, LW + (k - 0.5) * cw, yC + 4 * rowH + 15, k, { "text-anchor": "middle", "font-size": 11, fill: C.muted }));
-    T(svg, LW + (W - LW - RW) / 2, yC + 4 * rowH + 33, "Final rank (1 = highest priority)", { "text-anchor": "middle", "font-size": 12, fill: C.muted });
+    [1, 5, 10, 15, 20, 25, 30, 35, n].forEach((k) => T(svg, LW + (k - 0.5) * cw, yEnd + 15, k, { "text-anchor": "middle", "font-size": 11, fill: C.muted }));
+    T(svg, LW + (W - LW - RW) / 2, yEnd + 33, "Final rank (1 = highest priority)", { "text-anchor": "middle", "font-size": 12, fill: C.muted });
     if (narrow) {
       H("div", { class: "legend mx-notes" }, el, notes.join("") + `<span>Checks: <i style="background:${C.pass}"></i>pass <i style="background:${C.fail}"></i>no pass</span>`);
       notes.length && (el.parentElement.scrollLeft = 0);
@@ -833,7 +837,8 @@ chart($("#tfr-compare"), (el, W) => {
   const svg = svgRoot(el, W, Hh, "Designs in the TfR1 top 20 meeting each check, earlier list versus final list");
   const xs = (v) => L + v / 20 * (W - L - R);
   T(svg, 4, 14, "Repeated structural support", { "font-size": 12, "font-weight": 700, fill: C.deep });
-  for (let v = 0; v <= 20; v += 5) { S("line", { x1: xs(v), x2: xs(v), y1: top - 4, y2: top + rowH * rows.length + 4, stroke: C.grid }, svg); T(svg, xs(v), top + rowH * rows.length + 20, v, { "text-anchor": "middle", "font-size": 11.5, fill: C.muted }); }
+  const vstep = xs(5) - xs(0) < 24 ? 10 : 5; // phone: fewer ticks so labels do not touch
+  for (let v = 0; v <= 20; v += vstep) { S("line", { x1: xs(v), x2: xs(v), y1: top - 4, y2: top + rowH * rows.length + 4, stroke: C.grid }, svg); T(svg, xs(v), top + rowH * rows.length + 20, v, { "text-anchor": "middle", "font-size": 11.5, fill: C.muted }); }
   S("line", { x1: 0, x2: W, y1: top + rowH * 5 + 4, y2: top + rowH * 5 + 4, stroke: C.rule }, svg);
   rows.forEach(([lab, a, b], i) => {
     const y = top + rowH * i + rowH / 2 + (i >= 5 ? 8 : 0);
@@ -855,14 +860,14 @@ chart($("#pmhc-states"), (el, W) => {
   const L40 = [[0.943,0.930,0.080],[0.942,0.901,0.532],[0.945,0.908,0.540],[0.927,0.918,0.000],[0.922,0.914,0.659],[0.883,0.758,0.000],[0.887,0.887,0.450],[0.908,0.875,0.002],[0.945,0.929,0.151],[0.893,0.878,0.516],[0.886,0.739,0.002],[0.904,0.913,0.097],[0.865,0.857,0.000],[0.907,0.899,0.000],[0.906,0.893,0.189],[0.917,0.862,0.162],[0.914,0.907,0.000],[0.929,0.830,0.002],[0.912,0.760,0.290],[0.830,0.528,0.673],[0.909,0.602,0.494],[0.911,0.870,0.009],[0.899,0.544,0.016],[0.920,0.885,0.633],[0.890,0.888,0.000],[0.900,0.894,0.800],[0.846,0.883,0.254],[0.919,0.913,0.132],[0.911,0.902,0.000],[0.905,0.864,0.075],[0.863,0.873,0.615],[0.908,0.908,0.849],[0.908,0.880,0.361],[0.910,0.845,0.427],[0.901,0.899,0.062],[0.910,0.895,0.546],[0.916,0.910,0.548],[0.846,0.445,0.000],[0.829,0.823,0.573],[0.847,0.777,0.771]];
   const TCR = [0.928, 0.937, 0.543];
   const narrow = W < 520; // phone: column and top labels on two lines, narrower right margin
-  const L = 64, R = narrow ? 92 : 130, top = narrow ? 44 : 30, Hh = narrow ? 356 : 330, bottom = narrow ? 48 : 36, ph = Hh - top - bottom;
+  const L = 64, R = narrow ? 92 : 130, top = narrow ? 58 : 30, Hh = narrow ? 370 : 330, bottom = narrow ? 48 : 36, ph = Hh - top - bottom;
   const svg = svgRoot(el, W, Hh, "Boltz-2 ipSAE for submitted pMHC designs with mutant, wild-type and no peptide");
   const xs = [L + 20, (L + W - R) / 2, W - R - 20], ys = (v) => top + (1 - v) * ph;
   const lines2 = (x, yLast, parts, o) => parts.forEach((s, i) => T(svg, x, yLast - (parts.length - 1 - i) * 14, s, o));
   [0, 0.25, 0.5, 0.75, 1].forEach((v) => { S("line", { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: C.grid }, svg); T(svg, L - 8, ys(v) + 4, v, { "text-anchor": "end", "font-size": 11.5, fill: C.muted }); });
   [["G12D", "peptide"], ["wild-type", "peptide"], ["no", "peptide"]].forEach((s, i) => { S("line", { x1: xs[i], x2: xs[i], y1: top - 6, y2: top + ph, stroke: "#cfd8d5" }, svg); lines2(xs[i], Hh - 12, narrow ? s : [s.join(" ")], { "text-anchor": "middle", "font-size": 12.5, "font-weight": 650 }); });
   lines2((xs[0] + xs[1]) / 2, top - 12, narrow ? ["little", "change"] : ["little change"], { "text-anchor": "middle", "font-size": 12, fill: C.muted });
-  lines2((xs[1] + xs[2]) / 2, top - 12, narrow ? ["most designs", "drop"] : ["most designs drop"], { "text-anchor": "middle", "font-size": 12, fill: C.muted });
+  lines2((xs[1] + xs[2]) / 2, top - 12, narrow ? ["most", "designs", "drop"] : ["most designs drop"], { "text-anchor": "middle", "font-size": 12, fill: C.muted });
   S("text", { transform: `translate(14 ${top + ph / 2}) rotate(-90)`, "text-anchor": "middle", "font-size": 12, fill: C.muted }, svg, "Boltz-2 ipSAE (higher = more confident)");
   const pts = (v) => v.map((y, i) => `${xs[i]},${ys(y)}`).join(" ");
   const lines = L40.map((v) => S("polyline", { points: pts(v), fill: "none", stroke: C.binder, "stroke-opacity": 0.32, "stroke-width": 1.2 }, svg));

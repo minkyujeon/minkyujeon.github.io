@@ -338,3 +338,5 @@ table.matrix td.harm{color:var(--goals);font-weight:700}
 table.matrix td.help{color:var(--pass);font-weight:700}
 @media (max-width:640px){.formula>div{min-width:0;flex:1 1 100%}.formula>b{flex:1 1 100%;text-align:center}}
 .seg{max-width:100%;flex-wrap:wrap}
+/* Phones: number-column headers may wrap and cells are tighter, so tables fit without sideways scrolling. */
+@media (max-width:640px){thead th.n{white-space:normal}td,th{padding:8px 6px}}

@@ -44,11 +44,11 @@
 <section class="findings" id="findings">
   <div class="kicker">In brief</div>
   <h2>What a higher average hit count did and did not tell us</h2>
-  <p class="bottom"><b>In short:</b> In these records the mean gain gave a much clearer signal than the change in complete misses. The two measures usually moved together, but the average alone could not tell us how much progress came from a first hit.</p>
+  <p class="bottom"><b>In short:</b> The two measures usually moved together, but the average alone could not tell us how much progress came from a first hit. In the fixed comparison, the mean gain gave a clearer signal than the change in complete misses.</p>
   <ol>
     <li><div><strong>In the fixed comparison, almost all of the gain came from hits beyond the first.</strong> Review raised the average from 4.935 to 5.090 hits per 20. Of that +0.155, 98.3% came from additional hits and 1.7% from finding a first hit. <a class="jump" href="#first">First hit →</a></div></li>
-    <li><div><strong>The mean gain’s interval excludes zero; the change in miss risk is uncertain.</strong> The 95% interval for the mean gain is +0.030 to +0.281 hits. The risk of missing every available hit fell from 3.719% to 3.378%, but its interval runs from −1.108 to +0.142 percentage points. <a class="jump" href="#fig-intervals">Figure 4 →</a></div></li>
-    <li><div><strong>The two measures usually point the same way.</strong> Across 105 pairs of score summaries, the method with more hits also had a lower miss risk in 60 of the 73 comparisons with a gap of at least 0.10 hits. In none of the other 13 were both the hit gain and the risk increase clear. <a class="jump" href="#pairs">Comparisons →</a></div></li>
+    <li><div><strong>The mean gain’s interval excludes zero; the change in miss risk is uncertain.</strong> The 95% interval for the mean gain is +0.030 to +0.281 hits. The estimated risk of missing every available hit fell from 3.719% to 3.378%, but the 95% interval for that change runs from −1.108 to +0.142 percentage points. <a class="jump" href="#fig-intervals">Figure 4 →</a></div></li>
+    <li><div><strong>The two measures usually point the same way.</strong> Across 105 pairs of score-based shortlisting methods, the method with more hits also had a lower miss risk in 60 of the 73 comparisons with a gap of at least 0.10 hits. In none of the other 13 were both the hit gain and the risk increase clear. <a class="jump" href="#pairs">Comparisons →</a></div></li>
     <li><div><strong>Totals cannot show who lost.</strong> Review had 41 fewer complete misses, but the group totals allow anywhere from 21 to 456 shortlists that went from a hit to no hit. <a class="jump" href="#misses">Reversals →</a></div></li>
   </ol>
 </section>
@@ -69,7 +69,7 @@
   </figure>
   <div class="text">
     <p>Many benchmarks report how many hits a method finds on average. We wanted to know how much a better average tells us about a different question. <strong>When there is a hit to find, how often does a shortlist miss every one?</strong></p>
-    <p>We can ask both questions about the same decisions because all 50 entries in each pool already have experimental outcomes. We examined the archived totals from a replay of these decisions. This lets us separate finding a first hit from finding additional hits. Dotted terms show their definition when you hover or tap them.</p>
+    <p>We can ask both questions about the same decisions because all 50 entries in each pool already have experimental outcomes. We examined the archived totals from a replay of these decisions. This lets us separate finding a first hit from finding additional hits. The dotted term shows its definition when you hover or tap it.</p>
   </div>
   <dl class="dl">
     <div><dt>Hit</dt><dd>A tested protein that meets its study’s experimental criterion for binding. Each archive keeps its own criterion.</dd></div>
@@ -81,7 +81,7 @@
     <div><dt>E[·], P(·)</dt><dd>Average and probability over all draws.</dd></div>
     <div><dt>Miss risk <i>R</i></dt><dd>P(<i>H</i> = 0 | <i>M</i> ≥ 1) within a group, then averaged with equal weight over the 38 groups that have such draws. <em>Lower is better.</em></dd></div>
     <div><dt>Percentage point</dt><dd>The unit for changes in a percentage. A change of one point means, for example, 3% to 4%.</dd></div>
-    <div><dt>Single score, review</dt><dd>The two shortlisting methods in our fixed comparison (Section&nbsp;1).</dd></div>
+    <div><dt>Single score, review</dt><dd>The two shortlisting methods in our fixed comparison: ESMFold2-Fast alone, or a review that keeps entries chosen by both ESMFold2-Fast and Mol-1 and lets ESMFold2-Full fill the remaining places (Section&nbsp;1).</dd></div>
   </dl>
   <div class="example">
     <div class="eq"><i>H</i> = 3 → <b>1</b> + 2</div>
@@ -157,7 +157,7 @@
     <figcaption><b>Figure 4</b> Review minus single score. Each dot shows the estimate. Lines show paired 95% bootstrap intervals across target names. The two panels have different units. A negative change in miss risk favors review.</figcaption>
   </figure>
   <div class="text">
-    <p>The interval for the mean gain stays above zero. The interval for the change in miss risk crosses zero. Even the one-sided 95% upper limit allows an increase of 0.092 percentage points. The results support an increase in the average hit count. They leave open whether review meets a strict requirement of no increase in mean risk.</p>
+    <p>The interval for the mean gain stays above zero. The interval for the change in miss risk crosses zero. Even the one-sided 95% upper limit allows an increase of up to 0.092 percentage points. The results support an increase in the average hit count. They cannot rule out that review raised the miss risk.</p>
   </div>
   <details><summary>Why does 0.263 differ from 0.341 percentage points?</summary><p>For a given group, the chance of finding any hit is P(M ≥ 1) × (1 − R). The pool is shared between methods, so the change in that chance is −P(M ≥ 1) × ΔR. The factor P(M ≥ 1) varies by group. The first-hit term includes all 39 groups. Conditional risk excludes one group that had no positives.</p></details>
 </section>
@@ -167,7 +167,7 @@
   <div class="text">
     <div class="kicker">03 &nbsp;/&nbsp; 105 comparisons</div>
     <h2>How often do the two measures agree?</h2>
-    <p class="lede">Usually. In most comparisons, the score that found more hits on average also missed every hit less often. The exceptions share data, so they cannot estimate how often a new method causes harm.</p>
+    <p class="lede">Usually. In most comparisons, the score that found more hits on average also missed every hit less often.</p>
     <p>A single example could be unusual. For a separate check, we used the five individual model scores and the ten possible two-model averages. Comparing each of these 15 summaries with every other one gives 105 pairs. The disagreement review above is outside this set.</p>
     <p>For each pair, we start with the method that found more hits on average. We then ask whether it also missed all the available hits less often. At a gap of at least 0.10 hits per shortlist, equivalent to one additional hit per ten shortlists on average, <strong>60 of 73 comparisons pointed in the same favorable direction</strong>. In 13, the method with more hits also had a higher estimated risk of a complete miss.</p>
   </div>
@@ -183,10 +183,10 @@
     <figcaption><b>Figure 5</b> Each mark is one comparison. Change the archive or minimum gap to see how the counts move. We recalculate the direction within each archive and sort the marks by outcome. The same mark position can represent a different pair after a change.</figcaption>
   </figure>
   <div class="text">
-    <p>The 0.10 gap sets a scale for reading the plot. It carries no statistical significance. At 0.20, only 3 of 63 comparisons pointed in opposite directions. The comparisons share model scores, targets and draws, so 13 out of 73 cannot estimate how often a new method will cause harm.</p>
-    <p>We checked how sensitive those 13 results were. Both signs persisted in eight comparisons when we left out each target name in turn, and in four when we left out each archive in turn. <strong>None of the 13 showed clear increases on both measures</strong> under separate 95% bootstrap checks. Treat the apparent reversals as prompts to inspect the evidence.</p>
+    <p>The 0.10 gap sets a scale for reading the plot. It carries no statistical significance. At 0.20, only 3 of 63 comparisons pointed in opposite directions. The comparisons share model scores, targets and draws, so 13 out of 73 cannot estimate how often a new method will raise the miss risk.</p>
+    <p>We checked how sensitive those 13 results were. The higher mean and the higher miss risk both persisted in eight comparisons when we left out each target name in turn, and in four when we left out each archive in turn. <strong>None of the 13 showed clear increases on both measures</strong> under separate 95% bootstrap checks. Treat the 13 apparent conflicts as prompts to inspect the evidence.</p>
   </div>
-  <details><summary>Was the first hit already too easy to find?</summary><p>Only 17 of the 38 eligible groups ever had a complete miss under either method in the fixed comparison. Few misses limit how far the first-hit term can rise. In this comparison the limit was not binding: the single-score method missed every available hit in 497 draws, 3.2% of all 15,600, which caps the possible first-hit gain at about 0.032 hits per shortlist, well above the observed 0.0026.</p><p>For each of the 73 pairs, the lower-mean method’s share of all draws with an available but missed hit bounds the possible increase in first successes. In 56 pairs, hits beyond the first accounted for at least 90% of the gain. That ceiling alone forced this result in only 9 of the 56. Other effects of prevalence can still matter. The share can exceed 100% if first successes fall.</p></details>
+  <details><summary>Was the first hit already too easy to find?</summary><p>Only 17 of the 38 eligible groups ever had a complete miss under either method in the fixed comparison. Few misses limit how far the first-hit term can rise. In this comparison the limit was not binding: the single-score method missed every available hit in 497 draws, 3.2% of all 15,600, which caps the possible first-hit gain at about 0.032 hits per shortlist, well above the observed 0.00263.</p><p>For each of the 73 pairs, the share of all draws in which the lower-mean method missed every available hit bounds the possible increase in first successes. In 56 pairs, hits beyond the first accounted for at least 90% of the gain. That ceiling alone forced this result in only 9 of the 56. Other effects of prevalence can still matter. The share can exceed 100% if first successes fall.</p></details>
   <div class="sheet narrow">
     <div class="cap"><b>Table 2</b>What changes with the archive?</div>
     <div class="scroll-x"><table>
@@ -201,7 +201,7 @@
     <p class="note">Each row starts from the same 105 pairs. A pair can qualify in more than one archive. The combined row recomputes the comparison over all groups.</p>
   </div>
   <div class="text">
-    <p>The archive changed the share of the gain that came from additional hits most. In BenchBench VHH, hits beyond the first made up at least 90% of the gain in only 20 of 74 pairs, against 68 of 79 for Anthropic and 72 of 75 for Overath.</p>
+    <p>The share of the gain from additional hits differed most between archives. In BenchBench VHH, hits beyond the first made up at least 90% of the gain in only 20 of 74 pairs, against 68 of 79 for Anthropic and 72 of 75 for Overath.</p>
     <h3>Weighting can flip the sign</h3>
     <p>The choice of population can even change the direction of a comparison. Recall the fixed review example. Giving each eligible group equal weight put the risk change at <strong>−0.341 percentage points</strong>. Weighting each group by its number of tested records gave <strong>+0.080 points</strong>. Large groups get more influence in the second calculation. Neither estimate tells us how often a particular future target will succeed.</p>
   </div>
@@ -239,7 +239,7 @@
     <figcaption><b>Figure 6</b> Move the slider to explore pairings compatible with the group totals. The counts show hypothetical transitions. The range describes missing information about overlap. It is separate from the sampling intervals in Figure 4.</figcaption>
   </figure>
   <div class="text">
-    <p>At one end, 62 draws were rescued and 21 lost all hits. At the other, 497 were rescued and 456 lost all. The net difference is identical. To see exactly who gained and who lost, we would need the two outcomes linked by draw. The group summaries used here retain only the margins.</p>
+    <p>At one end, 62 draws would be rescued and 21 would lose all hits. At the other, 497 would be rescued and 456 would lose all. The net difference is identical. To see exactly who gained and who lost, we would need the two outcomes linked by draw. The group summaries used here retain only the margins.</p>
   </div>
   <details><summary>How do we get the bounds?</summary><p>In a group with <i>m</i> eligible draws, let <i>a</i> and <i>b</i> be the numbers of complete misses before and after review. At least max(0, <i>b</i> − <i>a</i>) misses must be new. At most min(<i>b</i>, <i>m</i> − <i>a</i>) can be new. Summing these bounds over groups gives 21 to 456. The pooled change is −41 / 13,642, or −0.301 percentage points. Here each draw has equal weight. Figure 4 gives each eligible group equal weight.</p></details>
 </section>
@@ -250,7 +250,7 @@
     <div class="kicker">Takeaway</div>
     <h2>What should a benchmark keep?</h2>
     <p><a href="https://assets.claude.com/30bf50e22a01388bb29bf077ee3f244531594b7a.pdf#page=13">Anthropic’s report</a> examined how well scores ranked positives within targets. <a href="https://www.benchling.com/blog/can-ai-design-nanobodies">BenchBench</a> showed that the highest binding rate and the broadest target coverage belonged to different methods. We asked a related question within a target, across repeated shortlists with a fixed number of places.</p>
-    <p>For a team seeking several leads, additional hits can be valuable. For a team trying to get its first lead, an empty shortlist has a distinct cost. In these records the mean gain gave a much clearer signal than the change in complete misses. The two measures usually moved together. The average alone could not tell us how much progress came from a first hit.</p>
+    <p>For a team seeking several leads, additional hits can be valuable. For a team trying to get its first lead, an empty shortlist has a distinct cost. In the fixed comparison, the mean gain gave a clearer signal than the change in complete misses. The two measures usually moved together. The average alone could not tell us how much progress came from a first hit.</p>
   </div>
   <div class="callout"><span class="tag">What to keep</span>Keep a draw identifier, the number of available hits and each method’s hit count on that draw. Then report the mean, the chance of missing every available hit, and the number of shortlists that changed from success to failure or back again.</div>
 </section>

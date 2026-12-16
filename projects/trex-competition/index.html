@@ -51,7 +51,7 @@
   <h2>Five things we learned before any binding was measured</h2>
   <p class="bottom"><b>In short:</b> Of our 199 submissions, 190 traced back to a job that an LLM had proposed to generate the starting backbone. Our team then chose and ordered each final list using additional structure predictions and target-specific checks. Only the experiments will show whether those choices were right.</p>
   <ol>
-    <li><div><strong>Most submissions trace back to the LLM.</strong> 190 of the 199 binders started from a backbone made by a job that an LLM had proposed. On TNF-α, a single starting backbone accounts for 27 of the 40 entries. <a class="jump" href="#origins">Origins →</a></div></li>
+    <li><div><strong>Most submissions started from a backbone made by an LLM-proposed job.</strong> 190 of the 199 binders started from a backbone made by a job that an LLM had proposed. On TNF-α, a single starting backbone accounts for 27 of the 40 entries. <a class="jump" href="#origins">Origins →</a></div></li>
     <li><div><strong>On GLP1R and TfR1, runs with RFD4-Proteina available had higher hit throughput.</strong> On GLP1R, runs with RFD4-Proteina available found more structurally unique hits per worker GPU-hour in five of six LLM–mode combinations. At the TfR1 apical site, runs with it reached 1.20 SUs per worker GPU-hour, against 0.16 in runs without it. <a class="jump" href="#glp1r-campaign">GLP1R →</a></div></li>
     <li><div><strong>The goals planning mode did not consistently help.</strong> Across the targets we could compare, neither the <em>SU-only</em> nor the <em>goals</em> planning mode was consistently better on the predicted target properties. <a class="jump" href="#lessons">Lessons →</a></div></li>
     <li><div><strong>Passing AF2 is not the same as agreement between models.</strong> On TNF-α, 675 distinct sequences passed strict AF2 cutoffs, but only 194 also passed the relaxed cutoffs in all three other predictors. On TfR1, some refined designs passed AF2 after their predicted poses had moved off the intended site. <a class="jump" href="#tnf-list">TNF-α →</a></div></li>
@@ -155,7 +155,7 @@
   <figure class="plain">
     <div class="modes">
       <div class="m1"><h5>SU-only</h5>The Planner sees the target and the campaign results, and aims for more SUs per worker GPU-hour.</div>
-      <div class="m2"><h5>goals</h5>Same objective, but the Planner prompt also lists the competition requirements (pH behaviour, mouse binding, activation or peptide specificity).</div>
+      <div class="m2"><h5>goals</h5>Same objective, but the Planner prompt also lists the competition requirements (pH behaviour, mouse binding, activation or peptide specificity). On TNF-α, and on TfR1 without RFD4-Proteina, goals runs also had extra redesign tools.</div>
       <div class="m3"><h5>goals+auto <span style="font-weight:400;color:var(--muted)">(pMHC only)</span></h5>goals, plus automatic Protenix checks of one representative of each new structural cluster against the three target states.</div>
     </div>
   </figure>
@@ -291,7 +291,7 @@
     <div class="stat"><b>352</b><span>designs that missed only the iPAE cutoff</span></div>
   </div>
   <figure class="card narrow">
-    <div class="fig-title"><small>Figure 7</small>Every LLM found zero SUs on EGFR, but they produced near misses at different rates</div>
+    <div class="fig-title"><small>Figure 7</small>No LLM found an SU on EGFR; near-miss rates differed across these unmatched campaigns</div>
     <div class="hint">Hover a bar for the exact value.</div>
     <div id="egfr-near" class="chart"></div>
     <figcaption><b>Figure 7</b> EGFR campaign results by LLM. No design met the AF2 qualification criteria. A <span class="t" data-t="nearmiss">near miss</span> failed strict AF2 qualification. At least two scores had to pass or miss their cutoffs by at most one margin (5 pLDDT points, 1.55 Å for iPAE or 0.3 Å for RMSD). The third score could miss by up to ten times its margin. For each LLM, we counted near misses per worker GPU-hour for the generator jobs it proposed. The numbers on the right count final-list entries from that LLM's proposals.</figcaption>
@@ -566,7 +566,7 @@
     <p>Winning the GLP1R challenge also requires receptor activation. We did not expect the 39 groove binders to activate the receptor (Table 7), so we looked for designs that reached the activation pocket. We used Boltz-2 to predict three known peptides on the full receptor model, then counted contacts with 21 pocket residues that only GLP-1's activating segment touches (Figure 20). In every prediction, the two activators made 19–20 contacts and the blocker made 5–8. We set the cutoff between them at 14 contacts.</p>
   </div>
   <figure class="card narrow">
-    <div class="fig-title"><small>Figure 20 · interactive</small>Only one design touches the activation pocket like an activator</div>
+    <div class="fig-title"><small>Figure 20 · interactive</small>Only one listed design reaches the activator-like contact range in Boltz-2</div>
     <div class="hint">Hover a dot to see the contact count of that prediction.</div>
     <div id="glp-contacts" class="chart"></div>
     <div class="legend"><span><i style="background:var(--purple);border-radius:50%"></i>known activator</span><span><i style="background:#5c6563;border-radius:50%"></i>known blocker</span><span><i style="background:var(--binder);border-radius:50%"></i>our design (rank 19)</span></div>
@@ -603,7 +603,7 @@
 <section class="chapter target" id="tfr1" data-target="tfr1">
   <div class="text">
     <div class="kicker">Target 4 of 5 &nbsp;/&nbsp; TfR1</div>
-    <h2>TfR1: a conserved second site, and AF2 hits that drifted off target</h2>
+    <h2>TfR1: a conserved second site, and AF2-qualified designs that moved off the intended site</h2>
     <p class="lede">The suggested apical site differs between human and mouse TfR1, so we also designed for a conserved helical site; 30 of our 40 finalists target it. After refinement, 34 TfR1 designs met the AF2 qualification criteria even though their predicted poses had moved away from the intended site. When choosing sequences to test, we considered where the binder sat on human TfR1 and whether predictions also supported binding to mouse TfR1.</p>
   </div>
   <nav class="where" aria-label="TfR1 sections"><a href="#tfr1-ask">Challenge</a><i>→</i><a href="#tfr1-site">Hotspots</a><i>→</i><a href="#tfr1-campaign">Campaign</a><i>→</i><a href="#tfr1-list">Final list</a><i>→</i><a href="#tfr1-gallery">Top 16</a></nav>
@@ -651,7 +651,7 @@
     <div class="stat"><b>2,038 / 2,182</b><span>AF2-qualified designs from RFD4-Proteina in runs that offered it</span></div>
   </div>
   <figure class="card">
-    <div class="fig-title"><small>Figure 24</small>At the apical site, every LLM in both modes found more SUs per GPU-hour once RFD4-Proteina was on the menu</div>
+    <div class="fig-title"><small>Figure 24</small>At the apical site, every LLM in both modes found more SUs per GPU-hour in runs with RFD4-Proteina available</div>
     <div class="hint">Hover a point for the exact rate. Panels share the horizontal axis.</div>
     <div id="rates-tfr1" class="chart"></div>
     <div class="legend"><span><i class="o"></i>SU-only</span><span><i class="s"></i>goals</span></div>
@@ -687,7 +687,7 @@
     <p>Across these three groups, we selected 336 distinct sequences for follow-up. We ran ESMFold2 Fast and Boltz-2 twice per species for each sequence. On the predicted human complexes, we used PROPKA and pKAI+ to assess whether the histidines could contribute to weaker binding at pH 6.0 than at 7.4. The sequence and structure novelty screen excluded 127 designs below level 3 on a four-level scale, leaving 209 candidates. We prioritized consistent human TfR1 predictions, then considered reproducible pH evidence and support for binding to mouse TfR1.</p>
   </div>
   <figure class="card">
-    <div class="fig-title"><small>Figure 25 · interactive</small>From 3,137 apical-site records to 30 helical and 10 apical designs</div>
+    <div class="fig-title"><small>Figure 25 · interactive</small>From 3,137 apical-site records, plus helical-site designs added at redesign, to 40 ranked designs</div>
     <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="tfr1"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
     <div id="funnel-tfr1" class="chart"></div>
     <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:#b9c3c1"></i>step that adds new candidates</span><span><i style="background:var(--pass)"></i>final list</span></div>
@@ -823,7 +823,7 @@
     <p>We assigned priority using AF2 predictions on the mutant complex, before evaluating the wild-type and peptide-free conditions. Position 6 is the only residue that differs between the mutant and wild-type peptides. The highest-priority designs contacted position 6 and ranked in the top third by peptide share. We recorded the wild-type scores separately. For a T-cell receptor known to prefer the mutant, Boltz-2 confidence changed little when we substituted the wild-type peptide (Figure 32). Removing the peptide produced a much clearer drop. We therefore used the peptide-free comparison as a filter and the mutant score to rank designs within each priority group.</p>
   </div>
   <figure class="card narrow">
-    <div class="fig-title"><small>Figure 32 · interactive</small>Swapping in the wild-type peptide barely changes confidence; removing the peptide does</div>
+    <div class="fig-title"><small>Figure 32 · interactive</small>Swapping in the wild-type peptide barely changes confidence; removing the peptide lowers it (for our designs, by selection)</div>
     <div class="hint">Hover a line to highlight one design.</div>
     <div id="pmhc-states" class="chart"></div>
     <div class="legend"><span><i style="background:var(--binder)"></i>40 submitted designs</span><span><i class="d"></i>7OW6 T-cell receptor (known to prefer the mutant)</span></div>
@@ -844,7 +844,7 @@
     <p>For each of the final 40 binders, we compared the mutant and wild-type complexes in Protenix and Boltz-2. For each model, we subtracted the wild-type ipSAE from the mutant ipSAE. The median difference was small in both models, 0.011 for Protenix and 0.015 for Boltz-2. Six of the 40 scored more than 0.10 higher on the mutant in both models (Figure 33). Binding measurements will tell us whether the binders actually prefer the mutant. Removing the peptide gave a different result. Both models gave every one of the final 40 a lower ipSAE on peptide-free HLA than on the mutant complex. The median drop was 0.78 for Protenix and 0.74 for Boltz-2. We had already used the peptide-free comparison to select these designs.</p>
   </div>
   <figure class="card" id="fig-pmhc-checks">
-    <div class="fig-title"><small>Figure 33 · interactive</small>All 40 pMHC designs lose confidence without the peptide; six score more than 0.10 higher on the mutant in both models</div>
+    <div class="fig-title"><small>Figure 33 · interactive</small>All 40 pMHC designs lose confidence without the peptide, as our selection required; six score more than 0.10 higher on the mutant in both models</div>
     <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
     <div class="scroll-x"><div class="matrix-wrap" id="mx-pmhc"></div></div>
     <figcaption><b>Figure 33</b> Layout as in Figure 9. Target-state comparisons with Protenix and Boltz-2. The ipSAE gap is the mean interface-confidence score on the mutant minus the mean on the condition named in the row. We counted gaps above 0.1 for wild type and above zero for peptide-free MHC. Figure 34 shows AF2 scores on the mutant complex for ranks 1–16. Priority group: contact with position 6 and a peptide share in the top third. G12D confidence (mean of Protenix and Boltz-2) sets the order within the group. We reserved rank 20 for a sequence made by a method other than RFD4-Proteina alone. A ProteinMPNN redesign on an RFD4-Proteina backbone took this place. It scored below rank 21.</figcaption>
