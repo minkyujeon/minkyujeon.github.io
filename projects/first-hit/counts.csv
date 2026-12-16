@@ -1,0 +1,17 @@
+source,min_count_gap,comparisons,lower_miss_risk,higher_miss_risk,extra_share_ge90pct
+combined,nonzero,105,78,27,78
+combined,0.05,87,67,20,68
+combined,0.1,73,60,13,56
+combined,0.2,63,60,3,46
+Anthropic,nonzero,105,63,42,84
+Anthropic,0.05,92,57,35,74
+Anthropic,0.1,79,46,33,68
+Anthropic,0.2,61,40,21,55
+Overath,nonzero,105,72,33,87
+Overath,0.05,84,56,28,78
+Overath,0.1,75,52,23,72
+Overath,0.2,64,44,20,63
+VHH,nonzero,105,83,22,41
+VHH,0.05,91,77,14,32
+VHH,0.1,74,65,9,20
+VHH,0.2,60,57,3,9

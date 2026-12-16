@@ -1,0 +1,3 @@
+policy,margin,pairs,replaced,mean_native_loss_reduction,mean_boltz2_iptm_change,mean_openfold3_iptm_change,joint_external_gain,joint_external_loss,native_gain,native_gain_joint_external_loss
+observed_replacement,0.0,99,99,0.0639414850457952,0.018124900683008,0.0032402525252525,33,21,90,21
+observed_replacement,0.02,99,99,0.0639414850457952,0.018124900683008,0.0032402525252525,15,8,46,4

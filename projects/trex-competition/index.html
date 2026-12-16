@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anthropic × Adaptyv Competition: Where our binder designs came from | Minkyu Jeon</title>
+  <meta name="author" content="Minkyu Jeon, Jina Kim">
+  <meta name="description" content="We designed binders for all five Track 1 challenges of the Anthropic × Adaptyv Protein Design Competition with T-REX, an agentic protein binder design framework. This post follows each target from the first design run to the 199 ranked binders we submitted.">
+  <meta property="og:title" content="Where our binder designs came from: T-REX in the Anthropic × Adaptyv Competition">
+  <meta property="og:description" content="Five targets, three LLMs, 199 ranked binders. Which jobs, tools and checks produced them?">
+  <meta property="og:image" content="https://minkyujeon.github.io/projects/trex-competition/img/tiles/pmhc-01-lg.jpg">
+  <link rel="stylesheet" href="/assets/css/site-shell.css">
+  <link rel="stylesheet" href="article.css">
+  <script defer src="/assets/js/site-shell.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="figures.js"></script>
+</head>
+<body>
+<main>
+<article>
+
+<!-- ================= MASTHEAD ================= -->
+<header class="mast" id="top">
+  <div class="kicker">T-REX &nbsp;/&nbsp; Competition field notes</div>
+  <h1><span>Anthropic × Adaptyv Competition</span>Where our binder designs came from</h1>
+  <p class="deck">We designed binders for all five Track&nbsp;1 challenges of the <a href="https://proteinbase.com/competitions/anthropic-adaptyv-2026">Anthropic × Adaptyv Protein Design Competition</a> with <strong>T-REX</strong>, an agentic protein binder design framework that coordinates generative models and structure evaluators. This post follows each target from the first design run to the ranked list we submitted, and traces which jobs, tools and checks produced the 199 binders on those lists.</p>
+  <div class="byline"><b>Minkyu Jeon, Jina Kim</b><i>·</i><span>Ellen Zhong Lab, Princeton University</span><i>·</i><span>December 2026</span><i>·</i><span>Field notes, about 30 minutes</span><i>·</i><a href="#notes">Notes &amp; data</a></div>
+  <div class="chips" aria-label="At a glance">
+    <div class="chip"><b>5</b><span>Track 1 challenges</span></div>
+    <div class="chip"><b>199</b><span>ranked binders submitted</span></div>
+    <div class="chip"><b>190 / 199</b><span>starting backbone from an LLM-proposed job</span></div>
+    <div class="chip"><b>3</b><span>LLMs: Claude Opus 5, Claude Sonnet 5.5, Qwen3.6-27B</span></div>
+    <div class="chip"><b>0</b><span>wet-lab measurements of the requested properties at submission</span></div>
+  </div>
+</header>
+<p class="status"><b>Everything below is computational.</b> At submission, we had no wet-lab measurements to validate our scores for the requested properties. The scores in this post describe structure predictions and the rules we used to rank designs, not measured binding.</p>
+
+<!-- ================= CONTENTS BAR ================= -->
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <a href="#findings">Findings</a><a href="#guide">Notation</a><a href="#trex">1 · T-REX</a><a href="#challenges">2 · Challenges</a><a href="#ph">3 · pH design</a>
+    <a class="tg" href="#egfr">EGFR</a><a class="tg" href="#tnf">TNF-α</a><a class="tg" href="#glp1r">GLP1R</a><a class="tg" href="#tfr1">TfR1</a><a class="tg" href="#pmhc">pMHC</a>
+    <a href="#origins">Origins</a><a href="#lessons">Lessons</a><a href="#notes">Notes</a>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ================= KEY FINDINGS ================= -->
+<section class="findings" id="findings">
+  <div class="kicker">In brief</div>
+  <h2>Five things we learned before any binding was measured</h2>
+  <p class="bottom"><b>In short:</b> Of our 199 submissions, 190 traced back to a job that an LLM had proposed to generate the starting backbone. Our team then chose and ordered each final list using additional structure predictions and target-specific checks. Only the experiments will show whether those choices were right.</p>
+  <ol>
+    <li><div><strong>Most submissions trace back to the LLM.</strong> 190 of the 199 binders started from a backbone made by a job that an LLM had proposed. On TNF-α, a single starting backbone accounts for 27 of the 40 entries. <a class="jump" href="#origins">Origins →</a></div></li>
+    <li><div><strong>On GLP1R and TfR1, runs with RFD4-Proteina available had higher hit throughput.</strong> On GLP1R, runs with RFD4-Proteina available found more structurally unique hits per worker GPU-hour in five of six LLM–mode combinations. At the TfR1 apical site, runs with it reached 1.20 SUs per worker GPU-hour, against 0.16 in runs without it. <a class="jump" href="#glp1r-campaign">GLP1R →</a></div></li>
+    <li><div><strong>The goals planning mode did not consistently help.</strong> Across the targets we could compare, neither the <em>SU-only</em> nor the <em>goals</em> planning mode was consistently better on the predicted target properties. <a class="jump" href="#lessons">Lessons →</a></div></li>
+    <li><div><strong>Passing AF2 is not the same as agreement between models.</strong> On TNF-α, 675 distinct sequences passed strict AF2 cutoffs, but only 194 also passed the relaxed cutoffs in all three other predictors. On TfR1, some refined designs passed AF2 after their predicted poses had moved off the intended site. <a class="jump" href="#tnf-list">TNF-α →</a></div></li>
+    <li><div><strong>Some requested properties are hard to score before the experiment.</strong> For the KRAS G12D pMHC target, a T-cell receptor known to prefer the mutant peptide got almost the same Boltz-2 score with the mutant and the wild-type peptide (0.928 vs 0.937). We therefore left the mutant–wild-type score difference out of the ranking and ordered designs by predicted contacts and confidence on the mutant complex. <a class="jump" href="#pmhc-list">pMHC →</a></div></li>
+  </ol>
+</section>
+
+<!-- ================= READING GUIDE ================= -->
+<section class="guide" id="guide">
+  <div class="text">
+    <div class="kicker">Before we start</div>
+    <h2>How to read the numbers in this post</h2>
+    <p>A protein <strong>binder</strong> is a small designed protein meant to attach to a <strong>target</strong> protein. We never measured binding ourselves. Instead, structure-prediction models such as AlphaFold2 (AF2) predict how the binder and target fit together and report how confident they are. Every design score below comes from such predictions or from counting designs that passed them. Dotted terms in the text show their definition when you hover or tap them.</p>
+  </div>
+  <dl class="dl">
+    <div><dt>Hotspots</dt><dd>Target residues we asked the generators to contact, written as one-letter amino acid plus position (H370 = histidine 370).</dd></div>
+    <div><dt>Worker GPU-hour</dt><dd>One hour of work on a single GPU. Our unit of compute; four GPUs for 30 minutes is two worker GPU-hours.</dd></div>
+    <div><dt>pLDDT</dt><dd>AF2's confidence in the binder's own structure, 0–100. <em>Higher is better.</em></dd></div>
+    <div><dt>iPAE</dt><dd>Predicted alignment error across the binding interface, in ångströms (Å). <em>Lower is better.</em></dd></div>
+    <div><dt>RMSD</dt><dd>How far corresponding atoms lie apart after alignment, in Å. <em>Pose RMSD</em> aligns the targets first and so tests where the binder sits; <em>binder-aligned RMSD</em> aligns the binders and tests their shape.</dd></div>
+    <div><dt>ipTM, ipSAE</dt><dd>Interface-confidence scores, 0–1. ipSAE is derived from predicted alignment errors at the interface. <em>Higher is better.</em></dd></div>
+    <div><dt>Qualified design</dt><dd>Passes all three AF2 cutoffs: pLDDT ≥ 90, iPAE ≤ 7 Å and RMSD &lt; 1.5 Å from its designed shape.</dd></div>
+    <div><dt>SU</dt><dd><strong>Structurally unique hit.</strong> We cluster qualified structures with Foldseek at a TM-score cutoff of 0.6; each cluster counts once. Ten qualified designs in one cluster are one SU.</dd></div>
+    <div><dt>Hit throughput</dt><dd>SUs per worker GPU-hour. The quantity T-REX tries to maximize.</dd></div>
+    <div><dt>K<sub>D</sub></dt><dd>Dissociation constant, measured by the organizers. <em>Lower means tighter binding.</em> 1 µM = 1,000 nM.</dd></div>
+    <div><dt>Top 20 / backups</dt><dd>Teams ranked 20–40 designs. Organizers test up to 20 per team, taking the highest-ranked designs that pass their filters; lower ranks are backups.</dd></div>
+    <div><dt>Predictors</dt><dd>AF2, Boltz-2, Protenix and ESMFold2 (Full and Fast). We used AF2 for qualification and the others to check predicted poses and, for some targets, to rank finalists.</dd></div>
+  </dl>
+  <div class="example">
+    <div class="eq">6 SUs ÷ 47.5 GPU-h = <b>0.126</b></div>
+    <div><strong>Worked example.</strong> One SU-only TNF-α run with Claude Opus as the Planner produced 79 qualified designs in about 48 worker GPU-hours. Foldseek grouped them into 6 clusters, so the run scored 6 SUs and a hit throughput of 0.126 SUs per worker GPU-hour. The 79 designs count once per cluster, not 79 times.</div>
+  </div>
+</section>
+
+<!-- ================= 1. T-REX ================= -->
+<section class="chapter" id="trex">
+  <div class="text">
+    <div class="kicker">01 &nbsp;/&nbsp; Method</div>
+    <h2>How T-REX runs a design campaign</h2>
+    <p>We ran the campaigns with T-REX (Target-adaptive Rescue–Explore–eXploit), an agentic protein binder design framework that coordinates generative models and structure evaluators<a class="cite" data-k="jeon"></a>. Using T-REX, we first generated designs that met the hit qualification criteria. We grouped them by structure and counted each cluster as one structurally unique hit and we used the number of hits per worker GPU-hour.</p>
+    <p>Each round starts with the <span class="t" data-t="planner">Planner</span>, which uses results from completed jobs to propose next jobs and explain why each job is worth running. The <span class="t" data-t="controller">controller</span> checks the proposals against deterministic rules. The <span class="t" data-t="supervisor">Supervisor</span> ranks the valid jobs, and the controller schedules them. The results of those jobs decide the next round (Figure&nbsp;1).</p>
+  </div>
+  <figure class="card" id="fig-loop">
+    <div class="fig-title"><small>Figure 1</small>T-REX uses campaign evidence to plan and prioritize jobs; our team then reviews candidates and ranks the submission</div>
+    <div class="hint">Click a step to see what happens there.</div>
+    <div class="loop" id="loop"></div>
+    <div class="loop-detail" id="loop-detail" aria-live="polite"></div>
+    <figcaption><b>Figure 1</b> T-REX uses campaign evidence to plan and prioritize jobs. We then review candidates and rank the submission. Steps 2–4 repeat inside each T-REX campaign; the dashed arrow marks campaign evidence flowing back into planning. Steps 5 and 6 happened after each campaign ended.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We used the same LLM for both Planner and Supervisor in each run. Across runs, we tested <strong>Claude Opus 5</strong>, <strong>Claude Sonnet 5.5</strong> and <strong>Qwen3.6-27B</strong>.</p>
+    <p>Jobs generate binders, redesign sequences or evaluate structures. A <span class="t" data-t="route">route</span> consists of generation or redesign jobs that use a particular method and configuration. In the original T-REX, the Supervisor assigns each valid job to one of three priorities<a class="cite" data-k="jeon"></a>. A <strong>Rescue</strong> addresses a weakness in a promising design or route. An <strong>Explore</strong> tests a different method or setting. An <strong>eXploit</strong> assigns more compute to a productive route.</p>
+
+    <h3>What changed for the competition?</h3>
+    <p>Early competition runs followed the original T-REX approach. The Supervisor ranked jobs and proposed how to divide compute among Rescue, Explore and eXploit. Fixed rules then chose which jobs to launch based on those recommendations, job costs and available GPUs<a class="cite" data-k="jeon"></a>.</p>
+    <p>In later TNF runs, we gave the Supervisor more control over which jobs to run for leveraging the power of better LLM reasoning models. It could approve a proposed job with a compute budget, extend or stop it, or request evaluations of more outputs. In the GLP1R, TfR1 and pMHC campaigns, for example, we initially evaluated eight outputs per generation job. After seeing those results, the Supervisor could ask for more outputs to be evaluated. The deterministic controller still checked inputs, enforced resource limits and ran the jobs. This let the LLM change the work in progress.</p>
+    <p>We also expanded the tools the Planner could choose (Figure&nbsp;2). The original T-REX study<a class="cite" data-k="jeon"></a> used Complexa<a class="cite" data-k="complexa"></a>, BindCraft<a class="cite" data-k="bindcraft"></a> and BoltzGen<a class="cite" data-k="boltzgen"></a> to generate binders. It used ProteinMPNN<a class="cite" data-k="mpnn"></a> to redesign sequences and AlphaFold2 (AF2) to evaluate structures. Depending on the competition target, we also offered generators such as PXDesign<a class="cite" data-k="pxdesign"></a> and RFD4-Proteina<a class="cite" data-k="rfd4"></a>, and ArcRefine<a class="cite" data-k="arcrefine"></a> for structural refinement. After each campaign, our team used additional structure predictions and target-specific checks to choose the final list. In Anthropic's separate binder design study, Claude ranked the designs for testing<a class="cite" data-k="anthropic"></a>.</p>
+  </div>
+  <figure class="card" id="fig-tools">
+    <div class="fig-title"><small>Figure 2</small>The tool menu grew beyond the original T-REX study</div>
+    <div class="tool-grid">
+      <div><h5>Generate binders</h5><ul>
+        <li>Complexa (beam search, best-of-N, Feynman–Kac steering, MCTS)</li><li>BindCraft</li><li>BoltzGen</li>
+        <li class="new">BindCraft2</li><li class="new">PXDesign</li><li class="new">RFD4-Proteina</li><li class="new">RFdiffusion3</li><li class="new">ESMFold2-design</li><li class="new">GuideFlip</li></ul></div>
+      <div><h5>Redesign or refine</h5><ul>
+        <li>ProteinMPNN</li><li class="new">ArcRefine</li><li class="new">Proton-PottsMPNN</li></ul></div>
+      <div><h5>Evaluate structures</h5><ul>
+        <li>AlphaFold2 (AF2)</li><li class="new">ESMFold2 Full and Fast</li><li class="new">Boltz-2</li><li class="new">Protenix</li></ul></div>
+    </div>
+    <figcaption><b>Figure 2</b> Tools that appear in this post, grouped by role. Plain chips: used in the original T-REX study. Orange outline: offered for some competition targets or used during final selection. Each target chapter lists the tools its campaigns actually used.</figcaption>
+  </figure>
+
+  <div class="text">
+    <h3 id="qualify">Design qualification and throughput</h3>
+    <p>We used AlphaFold2 (AF2) for design qualification. A design needed a binder confidence score (<span class="t" data-t="plddt">pLDDT</span>) of at least 90 out of 100, estimated alignment error across the binding interface (<span class="t" data-t="ipae">iPAE</span>) of at most 7&nbsp;Å, and a root-mean-square deviation (<span class="t" data-t="rmsd">RMSD</span>) below 1.5&nbsp;Å from its designed shape. Following the T-REX paper, we define a design that meets all three AF2 qualification criteria as a <strong>qualified design</strong><a class="cite" data-k="jeon"></a>.</p>
+    <p>We clustered qualified binder structures with Foldseek to compare runs. We used a TM-score cutoff of 0.6, where a score closer to 1 means more similar structures. Each cluster counted as one <span class="t" data-t="su">structurally unique hit (SU)</span>. <span class="t" data-t="throughput">Hit throughput</span> is the number of SUs per <span class="t" data-t="gpuh">worker GPU-hour</span>. We checked similarity to known proteins separately (Table&nbsp;17) for novelty checking.</p>
+  </div>
+  <figure class="card" id="fig-qualify">
+    <div class="fig-title"><small>Figure 3 · interactive</small>A design qualifies only if all three AF2 scores clear their cutoffs</div>
+    <div class="hint">Drag the sliders to set one design's AF2 scores. Then group twelve toy designs into structural clusters.</div>
+    <div class="qual">
+      <div>
+        <div class="qrow"><label for="q-plddt">Binder pLDDT</label><input id="q-plddt" type="range" min="60" max="100" step="0.5" value="91.5"><output id="q-plddt-o"></output><small>0–100, higher is better</small></div>
+        <div class="qrow"><label for="q-ipae">iPAE (Å)</label><input id="q-ipae" type="range" min="2" max="16" step="0.05" value="9.2"><output id="q-ipae-o"></output><small>lower is better</small></div>
+        <div class="qrow"><label for="q-rmsd">RMSD (Å)</label><input id="q-rmsd" type="range" min="0" max="5" step="0.05" value="0.9"><output id="q-rmsd-o"></output><small>lower is better</small></div>
+      </div>
+      <div class="verdicts" id="q-verdicts" aria-live="polite"></div>
+    </div>
+    <div class="sutoy">
+      <div class="row"><strong>From qualified designs to SUs</strong><button class="btn" id="su-btn" type="button">Cluster with Foldseek (TM-score 0.6)</button><span class="eq" id="su-eq">12 qualified designs</span></div>
+      <div class="piles" id="piles" aria-hidden="true"></div>
+    </div>
+    <figcaption><b>Figure 3</b> Top: the strict campaign cutoffs and, for comparison, the relaxed cutoffs we later used in final selection (pLDDT ≥ 80, iPAE ≤ 10.85 Å, pose RMSD &lt; 3.5 Å): to screen EGFR candidates, together with ipTM ≥ 0.70, and in all four predictors for the TNF-α variants. The starting values describe a design that fails only the iPAE cutoff, like the 352 EGFR designs whose only miss was iPAE (the lowest EGFR iPAE was 8.9 Å). Bottom: an illustrative toy, not campaign data. Colors stand for folds; twelve qualified designs in four clusters count as four SUs.</figcaption>
+  </figure>
+  <div class="text">
+    <p>At submission, we had no wet-lab measurements to validate our scores for the requested properties. We first looked at confidence in the predicted binder and its interface. When several structure prediction models were available, we compared their binding poses. The cutoffs varied by target, and some were more permissive than the campaign qualification criteria. After any redesign, we used the structure predictions and the target-specific scores to rank candidates.</p>
+
+    <h3 id="modes">What did the Planner optimize?</h3>
+    <p>We compared two planning modes, <strong style="color:var(--su)">SU-only</strong> and <strong style="color:var(--goals)">goals</strong>. For both modes, the primary objective is to find as many structurally unique hits as possible within a fixed compute budget following T-REX<a class="cite" data-k="jeon"></a>. In <strong style="color:var(--goals)">goals</strong> mode, we also included the competition requirements in the Planner prompt. Within each pair of runs, we used the same AF2 qualification criteria and compared SUs per worker GPU-hour.</p>
+  </div>
+  <figure class="plain">
+    <div class="modes">
+      <div class="m1"><h5>SU-only</h5>The Planner sees the target and the campaign results, and aims for more SUs per worker GPU-hour.</div>
+      <div class="m2"><h5>goals</h5>Same objective, but the Planner prompt also lists the competition requirements (pH behaviour, mouse binding, activation or peptide specificity).</div>
+      <div class="m3"><h5>goals+auto <span style="font-weight:400;color:var(--muted)">(pMHC only)</span></h5>goals, plus automatic Protenix checks of one representative of each new structural cluster against the three target states.</div>
+    </div>
+  </figure>
+  <div class="text">
+    <p>In the charts that follow, <span style="color:var(--su)">○ open teal circles</span> are SU-only runs and <span style="color:var(--goals)">■ filled orange squares</span> are goals runs.</p>
+  </div>
+</section>
+
+<!-- ================= 2. CHALLENGES ================= -->
+<section class="chapter" id="challenges">
+  <div class="text">
+    <div class="kicker">02 &nbsp;/&nbsp; The task</div>
+    <h2>What the five challenges asked for</h2>
+    <p>Track&nbsp;1 had five targets. Each challenge measured binding under specific conditions and ranked designs by several criteria in a fixed order. Besides binding strength (K<sub>D</sub>), the criteria ask for binding that switches with pH, carries over to the mouse version of the target, activates a receptor, or tells two nearly identical targets apart.</p>
+  </div>
+  <div class="sheet">
+    <div class="cap"><b>Table 1</b>The five Track 1 challenges</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Target</th><th>What it is</th><th>Measured</th><th>Ranked by, in order</th></tr></thead>
+      <tbody>
+        <tr><th><a href="#egfr">EGFR</a></th><td>Epidermal growth factor receptor</td><td>Human EGFR at pH 6.5 and pH 7.4; mouse EGFR at pH 6.5</td><td>(1) binds at pH 6.5 but not at pH 7.4 · (2) mouse K<sub>D</sub> close to human (only among designs with a human K<sub>D</sub> below 1 µM) · (3) lowest human K<sub>D</sub> at pH 6.5</td></tr>
+        <tr><th><a href="#tnf">TNF-α</a></th><td>Tumour necrosis factor alpha, a three-subunit cytokine</td><td>Human TNF-α at pH 7.4 and pH 6.0; mouse TNF-α at pH 7.4</td><td>(1) binds at pH 7.4 but not at pH 6.0 · (2) binds mouse TNF-α at pH 7.4 (only among designs with a human K<sub>D</sub> below 1 µM) · (3) lowest human K<sub>D</sub> at pH 7.4</td></tr>
+        <tr><th><a href="#glp1r">GLP1R</a></th><td>Glucagon-like peptide-1 receptor, a membrane receptor</td><td>Binding at pH 7.4; a cell-based assay of receptor activation</td><td>The winner must activate the receptor; among activators, stronger activation ranks first, then higher affinity</td></tr>
+        <tr><th><a href="#tfr1">TfR1</a></th><td>Transferrin receptor 1</td><td>Human TfR1 at pH 7.4 and pH 6.0; mouse TfR1 at pH 7.4</td><td>(1) binds at pH 7.4 but not at pH 6.0 · (2) binds mouse TfR1 at pH 7.4 (only among designs with a human K<sub>D</sub> below 1 µM) · (3) lowest human K<sub>D</sub> at pH 7.4</td></tr>
+        <tr><th><a href="#pmhc">KRAS G12D pMHC</a></th><td>An HLA molecule displaying a fragment of mutant KRAS</td><td>HLA-A*11:01 holding one of three things in its peptide groove: (a) mutant KRAS fragment, VVVGA<b>D</b>GVGK (G12D); (b) wild-type KRAS fragment, VVVGA<b>G</b>GVGK; (c) no peptide</td><td>(1) binds the mutant but not the wild type · (2) no binding without peptide · (3) lowest K<sub>D</sub> to the mutant</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="text">
+    <h3 id="ranking">How the organizers rank designs</h3>
+    <p>Track&nbsp;1 teams submitted 20 to 40 designs per challenge in rank order. The organizers select up to 20 designs per team for testing, taking the highest-ranked designs that pass filtering. The organizers rank the tested designs by their experimental results. The winning design must meet all the objectives for that challenge (<a href="https://proteinbase.com/competitions/anthropic-adaptyv-2026/challenges/egfr">competition FAQ, question 3</a>).</p>
+    <p>The organizers count a design as binding under a given condition if they can estimate the dissociation constant (K<sub>D</sub>) from the binding curve (sensorgram). If the curve cannot be fitted, the change in signal during binding (the association shift) must be more than 300% above the negative control. If neither criterion is met, the result is <em>no detectable binding</em>. Binding to a purification or capture tag does not count.</p>
+    <p>In the binding assay for each challenge, the binder is immobilized on a sensor and the target is in solution. In Adaptyv's standard <i>E.&nbsp;coli</i>-based cell-free expression system, a 64-residue tag construct remains attached to the binder's C-terminus. It contains flexible linkers, a split-GFP11 fragment for measuring expression and a Twin-Strep-tag that anchors the binder to the Strep-Tactin sensor<a class="cite" data-k="adaptyv"></a>.</p>
+  </div>
+  <figure class="card narrow" id="fig-tag">
+    <div class="fig-title"><small>Figure 4</small>Design rule: keep the binder's C-terminus away from its binding face</div>
+    <div id="tagfig"></div>
+    <figcaption><b>Figure 4</b> Design rule: keep the binder's C-terminus away from its binding face. The C-terminal tag anchors the design to the sensor, and the target binds from solution. Left: the binding face points into solution, where the target can reach it. Right: the binding face sits next to the tag and points toward the sensor, so the target may not reach it. Tag components follow Adaptyv's standard construct.</figcaption>
+  </figure>
+  <div class="text">
+    <p>If the binder's C-terminus lies at its binding face, the sensor and tag can block the target's approach (Figure&nbsp;4). The target must bind the designed protein itself, and the 64-residue tail could also change the binding pose. We therefore checked for room at the binder's C-terminus when selecting GLP1R and pMHC designs. For GLP1R and TfR1, we also compared predictions with and without the tag to check whether the binder stayed in the same position on the target.</p>
+  </div>
+</section>
+
+<!-- ================= 3. pH ================= -->
+<section class="chapter" id="ph">
+  <div class="text">
+    <div class="kicker">03 &nbsp;/&nbsp; A shared design problem</div>
+    <h2>How we designed for pH-dependent binding</h2>
+    <p>Three challenges asked for binding that changes with pH. EGFR binders should bind more strongly at pH 6.5 than at 7.4; TNF-α and TfR1 binders should bind at pH 7.4 but not at 6.0. We focused on <strong>histidine</strong> because its protonation often changes between pH 6.0 and 7.4.</p>
+    <p>A group's <span class="t" data-t="pka">pK<sub>a</sub></span> is the pH at which it carries a proton half the time. It carries the proton more often below that pH and less often above it. Measured histidine pK<sub>a</sub> values in folded proteins average 6.6 ± 1.0<a class="cite" data-k="grimsley"></a>, inside the test range (Figure&nbsp;5). As the pH drops, more histidines become positive, so a contact made by a histidine can switch on or off.</p>
+  </div>
+  <figure class="card" id="fig-pka">
+    <div class="fig-title"><small>Figure 5 · interactive</small>Histidine is the one usable side chain whose charge switches inside the test range</div>
+    <div class="hint">Drag the pH slider. The line moves across the chart and the two contact diagrams below update.</div>
+    <div class="phwrap">
+      <div class="phctrl"><label for="ph-slider">Solution pH</label><input id="ph-slider" type="range" min="5" max="8.4" step="0.05" value="7.4"><output id="ph-out"></output></div>
+      <div id="pka-chart" class="chart"></div>
+      <div class="switches">
+        <div id="sw-egfr"></div>
+        <div id="sw-tnf"></div>
+      </div>
+    </div>
+    <figcaption><b>Figure 5</b> Top: measured pK<sub>a</sub> values (mean ± 1 SD) of ionizable groups in folded proteins<a class="cite" data-k="grimsley"></a>; Arg from<a class="cite" data-k="fitch"></a>. Grey band: the test conditions, pH 6.0 to 7.4. Acidic groups (teal) hold the proton on an oxygen or sulfur (–COOH, –SH, –OH) and become negative when they release it; basic groups (orange) are nitrogens (–NH<sub>2</sub> or the histidine ring) that become positive when they take one up. The other 13 amino acids have no ionizable side chain and stay neutral across the test range. Cysteine and the N-terminus also lie near the band but were not used: an unpaired cysteine can form unwanted disulfide bonds, which the organizers advised avoiding, and the N-terminus cannot be placed in the interface. Values are averages; nearby charges and burial in an interface can shift a group's pK<sub>a</sub>. EGFR diagram: how a receptor histidine can make EGFR binding stronger at acidic pH. TNF-α and TfR1 diagram: how a binder histidine can make binding weaker at acidic pH, used for TNF-α and TfR1. The bar gives the share of histidines carrying a positive charge at a pK<sub>a</sub> of 6.6. It is 14% at pH 7.4, 56% at 6.5 and 80% at 6.0.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We chose the histidine's partner based on whether binding should become stronger or weaker at low pH. To <strong>strengthen</strong> binding at acidic pH, the histidine faces an aspartate or glutamate, which stays negative at both pH values and attracts the histidine once it is charged (Figure&nbsp;5). To <strong>weaken</strong> binding, it faces a lysine or arginine, which stays positive and repels it (Figure&nbsp;5). The target then sets which protein carries the histidine. When an exposed histidine on the human target was within reach of the binder and present at the same position in mouse, we chose that histidine because we wanted the same pH response in both species. Otherwise, we added histidines to the binder after the campaigns, each next to a suitable partner on the target (Table&nbsp;2).</p>
+  </div>
+  <div class="sheet">
+    <div class="cap"><b>Table 2</b>Where the pH-sensing histidine sits in each pH challenge</div>
+    <table>
+      <thead><tr><th>Target</th><th>Binding at acidic pH</th><th>Histidine on</th><th>Its partner</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><th>EGFR</th><td>Stronger (pH 6.5)</td><td>Target: H370 and H433</td><td>Binder Asp or Glu</td><td>Both are exposed at reachable sites and are histidines in mouse too (Table 3)</td></tr>
+        <tr><th>TNF-α</th><td>Weaker (pH 6.0)</td><td>Binder: two to four added</td><td>Target Lys or Arg</td><td>H15 and H78 are buried in the trimer; H73, the only exposed one, is not a histidine in mouse</td></tr>
+        <tr><th>TfR1</th><td>Weaker (pH 6.0)</td><td>Binder</td><td>Target Lys or Arg</td><td>Neither target site has an exposed histidine; the two on the surface, H318 and H603, lie elsewhere</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="text">
+    <p>To check direction, we computed each histidine's contribution to binding at pH 6.0 and at pH 7.4 with PROPKA and pKAI+, from its pK<sub>a</sub> in the complex and in the separated chains, and subtracted the two. A positive difference means weaker binding at pH 6.0, the direction TNF-α and TfR1 required. We used only the sign, requiring both predictors to agree, not the size.</p>
+    <p>For each target, we first describe what the challenge measured and how the organizers ranked designs. We then identify the <span class="t" data-t="hotspot">hotspots</span>, the target residues we asked the generators to contact. In the structure figures, residues with the same role share a color. The captions identify the residues supplied together to the generators.</p>
+  </div>
+</section>
+
+<!-- ================= EGFR ================= -->
+<section class="chapter target" id="egfr" data-target="egfr">
+  <div class="text">
+    <div class="kicker">Target 1 of 5 &nbsp;/&nbsp; EGFR</div>
+    <h2>EGFR: no strict hits, so we revisited the sequences with more permissive cutoffs</h2>
+    <p class="lede">No EGFR design met the strict AF2 qualification criteria during the campaigns. We revisited the sequences with more permissive cutoffs and compared their predicted binding poses across models. Of the 39 designs we submitted, nine met the final structural criteria for all four predictors.</p>
+  </div>
+  <nav class="where" aria-label="EGFR sections"><a href="#egfr-ask">Challenge</a><i>→</i><a href="#egfr-site">Hotspots</a><i>→</i><a href="#egfr-campaign">Campaign</a><i>→</i><a href="#egfr-list">Final list</a><i>→</i><a href="#egfr-gallery">Top 16</a></nav>
+
+  <div class="sheet narrow" id="egfr-ask">
+    <table class="ask"><tbody>
+      <tr><th>Measured</th><td>Human EGFR at pH 6.5 and pH 7.4; mouse EGFR at pH 6.5</td></tr>
+      <tr><th>Ranked by</th><td><ol><li>binds at pH 6.5 but not at pH 7.4</li><li>mouse K<sub>D</sub> close to human (only among designs with a human K<sub>D</sub> below 1 µM)</li><li>lowest human K<sub>D</sub> at pH 6.5</li></ol></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="egfr-site">Target site and hotspots</h3>
+    <p>We targeted two receptor histidines in domain III, H370 and H433, and used a third, H358, in the pH redesign (Figure 6, Table 3). The other three histidines in domain III were unsuitable: at the positions of H383 and H507, mouse EGFR has arginine and asparagine, and H418 is buried.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 6</small>The two campaign hotspots sit on domain III and are histidines in mouse too</div>
+    <div class="hs solo" id="hs-egfr"></div>
+    <figcaption><b>Figure 6</b> Where the EGFR hotspots sit. Space-filling model of the 6ARU ectodomain, turned so the hotspot histidines face the viewer; domain III is shaded darker. Orange: campaign hotspots; campaigns targeted H370 alone, H433 alone, or both. Light orange: H358, used only by the pH redesign.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 3</b>EGFR sites and hotspots</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th></th><th><span class="sw" style="background:var(--hot)"></span>H370</th><th><span class="sw" style="background:var(--hot)"></span>H433</th><th><span class="sw" style="background:var(--peach)"></span>H358</th></tr></thead>
+      <tbody>
+        <tr><th>Hotspots</th><td>Generation hotspot; 36.7 Å² exposed</td><td>Generation hotspot; 108.6 Å² exposed</td><td>pH redesign only; 84.4 Å² exposed</td></tr>
+        <tr><th>Evidence for the site</th><td colspan="2">Antibody G532 binds human and mouse EGFR through these histidines, more tightly at pH 6.5 (K<sub>D</sub> 294 nM) than at 7.4 (3,900 nM)<a class="cite" data-k="liu"></a></td><td>Near sugar chains, so not used for generation</td></tr>
+        <tr><th>(1) Binds at pH 6.5, not at 7.4</th><td colspan="3">Receptor histidine facing a binder aspartate or glutamate (Table 2)</td></tr>
+        <tr><th>(2) Mouse K<sub>D</sub> close to human</th><td>Histidine in mouse; 13 of 14 nearby residues identical (S348T)</td><td>Histidine in mouse; 9 of 9 nearby residues identical</td><td>Histidine in mouse; 14 of 15 nearby residues identical</td></tr>
+        <tr><th>Finalists (of 39)</th><td>Sole hotspot for 24; paired with H433 for 1</td><td>Sole hotspot for 14</td><td>Held charged in 12 pH variants</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Exposed area: side-chain surface that solvent can reach in the human structure. Nearby residues: exposed residues within 12 Å of the histidine.</p>
+  </div>
+
+  <div class="text"><h3 id="egfr-campaign">What the campaign produced</h3>
+    <p>No EGFR design passed all three strict AF2 cutoffs. The main EGFR campaigns used 2,281 worker GPU-hours. Across all EGFR runs, none of the 6,842 standard AF2 evaluations performed during the campaigns met the 7&nbsp;Å cutoff for interface error. Even the lowest error was 8.9&nbsp;Å. The calculation covered the full extracellular region of EGFR, including parts far from the binder, which may have made the cutoff harder to meet. For 352 designs, the iPAE cutoff was the only qualification criterion they missed. The remaining evaluations also missed the pLDDT or RMSD cutoff, or both.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>2,281</b><span>worker GPU-hours in the main campaigns</span></div>
+    <div class="stat"><b>6,842</b><span>standard AF2 evaluations during the campaigns</span></div>
+    <div class="stat"><b>8.9 Å</b><span>lowest iPAE; the cutoff was 7 Å</span></div>
+    <div class="stat"><b>352</b><span>designs that missed only the iPAE cutoff</span></div>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 7</small>Every LLM found zero SUs on EGFR, but they produced near misses at different rates</div>
+    <div class="hint">Hover a bar for the exact value.</div>
+    <div id="egfr-near" class="chart"></div>
+    <figcaption><b>Figure 7</b> EGFR campaign results by LLM. No design met the AF2 qualification criteria. A <span class="t" data-t="nearmiss">near miss</span> failed strict AF2 qualification. At least two scores had to pass or miss their cutoffs by at most one margin (5 pLDDT points, 1.55 Å for iPAE or 0.3 Å for RMSD). The third score could miss by up to ten times its margin. For each LLM, we counted near misses per worker GPU-hour for the generator jobs it proposed. The numbers on the right count final-list entries from that LLM's proposals.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We ran the EGFR campaigns before we began comparing SU-only and goals in paired runs. The first campaigns aimed to maximize SUs. In later campaigns, we also gave the Planner context on pH and mouse binding. The controller ranked candidates by AF2 interface error (iPAE) on human EGFR, with lower errors first. None of these campaigns produced an SU.</p>
+  </div>
+  <details><summary>Methods used in the EGFR campaigns</summary>
+    <p>We tested Complexa<a class="cite" data-k="complexa"></a> with four search strategies: beam search, best-of-N, Feynman–Kac steering and Monte Carlo tree search. Other generators included BindCraft, BindCraft2, ESMFold2-design, PXDesign, RFdiffusion3, BoltzGen and GuideFlip. ProteinMPNN redesigned sequences on existing backbones. We used ESMFold2-design to generate candidates and used ESMFold2 Full and Fast to evaluate structures.</p>
+  </details>
+
+  <div class="text"><h3 id="egfr-list">From campaign to final list</h3>
+    <p>With no strict hits, we used more permissive structural criteria for final selection. We evaluated 10,640 of the 72,446 distinct campaign sequences under a common AF2 protocol. We screened those designs on binder pLDDT (≥ 80), iPAE across the full extracellular domain (≤ 10.85&nbsp;Å), and pose RMSD (&lt; 3.5&nbsp;Å). We also required an interface-confidence score (<span class="t" data-t="iptm">ipTM</span>) of at least 0.70. Using these scores and follow-up structure predictions, we selected 118 designs supported by both AF2 and ESMFold2 Full.</p>
+    <p>From those 118 designs, we chose 20 for pH redesign. We considered how different the designs were and whether Boltz-2 supported the predicted pose. We used Proton-PottsMPNN<a class="cite" data-k="proton"></a> for pH redesign and ArcRefine<a class="cite" data-k="arcrefine"></a> to improve predicted binding to both human and mouse EGFR. The 89 pH variants and 19 ArcRefine designs added 108 candidates to the original set, bringing the total to 226.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 8 · interactive</small>From 72,446 distinct sequences to 39 ranked designs</div>
+    <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="egfr"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
+    <div id="funnel-egfr" class="chart"></div>
+    <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:#b9c3c1"></i>step that adds new candidates</span><span><i style="background:var(--pass)"></i>final list</span></div>
+    <figcaption><b>Figure 8</b> How the EGFR list was built. The 20 starting designs are a subset of the 118, and the 226 candidates are the 118 plus the redesigns made from those 20. The 39 submitted designs therefore include both redesigned and unchanged sequences. Switch to the linear scale to see how small the late steps are.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We screened candidates for similarity to known proteins (Table 17). In the final AF2 predictions on human EGFR, all selected designs had a binder pLDDT of at least 80 and a minimum interface confidence score (<span class="t" data-t="ipsae">ipSAE</span>) of at least 0.5. For redesigned sequences, we also checked whether the binder retained its parent's predicted contacts. We ranked eligible designs first by predicted pH selectivity, then by predicted binding to mouse EGFR and finally by predicted binding strength to human EGFR. We submitted 39 designs in total, including 24 Proton-PottsMPNN pH variants and 15 sequences we kept unchanged for comparison.</p>
+  </div>
+  <div class="sheet">
+    <div class="cap"><b>Table 4</b>How the EGFR ranked list addressed each criterion</div>
+    <table class="rules"><tbody>
+      <tr><th>Binding at all</th><td>Required before any pH or mouse score could rank a design: support from AF2 and ESMFold2 Full, followed by a final AF2 evaluation. For ranks 1–28, structure predictors also had to agree on the binding pose.</td></tr>
+      <tr><th>(1) Binds at pH 6.5, not at 7.4</th><td>Histidine hotspots (Table 3) and Proton-PottsMPNN pH redesign. Predicted pH selectivity set the order first. We kept 15 unchanged designs so wet-lab tests can show whether redesign helped.</td></tr>
+      <tr><th>(2) Mouse K<sub>D</sub> close to human</th><td>Hotspots conserved in mouse (Table 3). Predicted mouse binding set the order second.</td></tr>
+      <tr><th>(3) Lowest human K<sub>D</sub> at pH 6.5</th><td>Predicted binding strength to human EGFR set the order third.</td></tr>
+      <tr><th>Redesign after the campaigns</th><td>Proton-PottsMPNN scores were compared only between variants of the same parent, never across parents. The pose check required RMSD ≤ 3 Å to the parent, and a variant needed support from at least two of the four structure models.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>For pH redesign, Proton-PottsMPNN changes the binder sequence on a fixed backbone and scores each sequence with a chosen histidine charged and again with it neutral. For ranks 1–28, we looked for variants that improved on their parent on both predicted pH measures and retained their parent's binding pose in the structure predictions. We limited each parent to three variants in those ranks. In 23 of the 24 submitted variants, the redesign added a new aspartate or glutamate to the binder.</p>
+    <p>Ranks 18–20 tested whether one ESMFold2-design family could bind human EGFR. All three designs passed the competition prescreen, but their predicted poses relied on the same EGFR domain arrangement, which differed from the experimental structures we compared. We included them despite limited evidence for pH selectivity or mouse binding.</p>
+    <h4 class="sub">Results from other structure predictors</h4>
+    <p>Among the final 39, nine passed all four configurations (AF2, Boltz-2, ESMFold2 Full and Fast), five passed three, 23 passed two, and two passed only AF2. All 39 met the final criteria for AF2, compared with 36 for ESMFold2 Full, 15 for ESMFold2 Fast and nine for Boltz-2. Twenty-two met the structural criteria for mouse EGFR. All 24 pH variants scored better than their parents on the predicted pH response. Only nine met the score threshold for stronger binding at acidic pH.</p>
+  </div>
+  <figure class="card" id="fig-egfr-checks">
+    <div class="fig-title"><small>Figure 9 · interactive</small>All 39 EGFR designs pass AF2; Boltz-2 supports only nine</div>
+    <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
+    <div class="scroll-x"><div class="matrix-wrap" id="mx-egfr"></div></div>
+    <figcaption><b>Figure 9</b> Each column is one submitted design, ordered by final rank. The top rows show how we ranked the designs. Each row corresponds to a challenge criterion or a <em>list rule</em> for assigning ranks. The bottom rows show which designs met each predictor's criteria on human EGFR. The dashed line marks the top 20. Backups move up if a higher-ranked design fails the organisers' filters. The figures for the other targets use the same layout. For AF2, we evaluated confidence in the binder and its interface. For redesigns, we also checked whether they kept their parent's contacts. Boltz-2 required interface confidence (ipTM) ≥ 0.6 and at least half the parent's predicted contacts. ESMFold2 Full and Fast each required ipTM ≥ 0.5, binder pLDDT ≥ 70, and contact overlap ≥ 0.4 (shared contacts divided by all contacts in either structure). The entry type gives the reason for each rank. Designs marked <em>all rules</em> met every rule for ranks 1–28. We kept ranks 18–20 (<em>binding</em>) for predicted binding strength alone, with no pH or mouse signal. For each backup at ranks 29–39 (<em>relaxed</em>), we relaxed one rule. A dash marks unchanged designs, which have no pH-redesign score.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">What made the final list</h4>
+    <p>Complexa beam search generated the starting structures for 24 submissions. ESMFold2-design supplied eleven, BindCraft three and Complexa Feynman–Kac steering one. Of the submitted sequences, 15 retained the parent sequence and 24 were pH variants.</p>
+    <h3 id="egfr-gallery">The first 16 designs</h3>
+    <p>Although some binders look the same, all 16 sequences differ. We included parents and pH redesigns for comparison. The blue ribbon shows the backbone, so individual substitutions are hard to see. Ranks 02 and 10 are variants of 01. Ranks 03, 04 and 12 share parent 11, ranks 06 and 08 share parent 05, and 14 comes from 13. Each variant differs from its parent at four to nine positions. Ranks 15 and 16 share the 142-residue fold of 11 but come from parents 25 and 24, respectively.</p>
+  </div>
+  <figure class="card" id="gal-egfr-fig">
+    <div class="fig-title"><small>Figure 10 · interactive</small>EGFR ranks 1–16, as predicted by AF2 on the human ectodomain</div>
+    <div class="hint">Each panel starts with rank and length in amino acids (aa). Below the structure, read AF2 scores from left to right as pLDDT, iPAE (Å), and pose RMSD (Å) after aligning the targets. Target checks appear last. Click a panel to enlarge.</div>
+    <div class="gal" id="gal-egfr"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>Binder (ribbon)</span><span><i style="background:#c7c9cc"></i>Target (surface)</span><span><i style="background:var(--hot)"></i>Target histidines</span></div>
+    <figcaption><b>Figure 10</b> AF2 predictions for ranks 1–16 bound to the extracellular domain of human EGFR. Orange marks histidines 370 and 433 on EGFR. <strong>pH</strong> records whether the final variant's predicted pH score favoured binding at pH 6.5 over 7.4. An n/a marks a parent without a variant score. <strong>Mouse</strong> shows whether the design met the structural criteria for mouse EGFR.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= TNF ================= -->
+<section class="chapter target" id="tnf" data-target="tnf">
+  <div class="text">
+    <div class="kicker">Target 2 of 5 &nbsp;/&nbsp; TNF-α</div>
+    <h2>TNF-α: 40 pH variants from eight starting backbones</h2>
+    <p class="lede">Our 40 TNF submissions came from eight starting backbones. One backbone produced 27 different pH variants. Testing these variants would show how sequence changes on the same backbone affect binding at different pH values.</p>
+  </div>
+  <nav class="where" aria-label="TNF-α sections"><a href="#tnf-ask">Challenge</a><i>→</i><a href="#tnf-site">Hotspots</a><i>→</i><a href="#tnf-campaign">Campaign</a><i>→</i><a href="#tnf-list">Final list</a><i>→</i><a href="#tnf-gallery">Top 16</a></nav>
+  <div class="sheet narrow" id="tnf-ask">
+    <table class="ask"><tbody>
+      <tr><th>Measured</th><td>Human TNF-α at pH 7.4 and pH 6.0; mouse TNF-α at pH 7.4</td></tr>
+      <tr><th>Ranked by</th><td><ol><li>binds at pH 7.4 but not at pH 6.0</li><li>binds mouse TNF-α at pH 7.4 (only among designs with a human K<sub>D</sub> below 1 µM)</li><li>lowest human K<sub>D</sub> at pH 7.4</li></ol></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="tnf-site">Target site and hotspots</h3>
+    <p>Most campaigns targeted the receptor-binding cleft between two of TNF-α's three subunits (Figure 11).</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 11</small>Five hotspots line the cleft where the natural receptor binds</div>
+    <div class="hs">
+      <div id="hs-tnf"></div>
+      <div class="sheet" style="margin:0">
+        <table><thead><tr><th></th><th><span class="sw" style="background:var(--hot)"></span>Receptor-binding cleft</th><th>Adjacent lower site</th></tr></thead>
+        <tbody>
+          <tr><th>Hotspots</th><td>R32 and A33 on one subunit; Y87, K90 and V91 on the next</td><td>Y115 on one subunit; L75 on the next</td></tr>
+          <tr><th>Evidence for the site</th><td>All five exposed, in the loops the natural receptor binds</td><td>Targeted by a few PXDesign runs, two of them without an LLM</td></tr>
+          <tr><th>(1) Binds at pH 7.4, not at 6.0</th><td colspan="2">Two to four histidines added to each binder after the campaigns, each next to a TNF-α lysine or arginine (Table 2)</td></tr>
+          <tr><th>(2) Binds mouse TNF-α</th><td>All five hotspots identical in mouse</td><td>–</td></tr>
+          <tr><th>Finalists (of 40)</th><td>38</td><td>2, one in the top 20</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <figcaption><b>Figure 11</b> Where the TNF-α hotspots sit: the receptor-binding cleft between two of the three subunits (shades of grey) of the 1TNF trimer. Orange: the five hotspots, always given to the generators together as one set; they are labelled by subunit. Residue numbers count from the first residue of soluble (mature) TNF-α, the form left after the cell cuts off the first 76 residues of the precursor; add 76 for UniProt P01375 numbering.</figcaption>
+  </figure>
+
+  <div class="text"><h3 id="tnf-campaign">What the campaign produced</h3>
+    <p>The main TNF campaigns used 893 worker GPU-hours. Across the main campaigns and the other TNF runs, 1,490 design records met the qualification criteria for their run. Clustering the qualifying structures gave 62 structurally unique hits (SUs).</p>
+    <p>In <strong style="color:var(--goals)">goals</strong> mode, we gave the Planner and Supervisor the same TNF binding objectives. We wanted binding to human TNF at pH 7.4, weaker binding at pH 6.0 and binding to mouse TNF. The Planner proposed jobs and the Supervisor ranked them. Compared with the <strong style="color:var(--su)">SU-only</strong> runs, goals yielded fewer SUs for Opus, the same number for Sonnet and one more for Qwen (Table 5). The goals runs also had two extra redesign tools, so these comparisons reflect both the prompt and the available tools.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 5</b>Paired TNF runs comparing SU-only and goals</div>
+    <table><thead><tr><th>LLM</th><th class="n">SU-only qualified / SU</th><th class="n">goals qualified / SU</th></tr></thead>
+    <tbody><tr><th>Opus</th><td class="n">79 / 6</td><td class="n">6 / 2</td></tr><tr><th>Sonnet</th><td class="n">33 / 6</td><td class="n">60 / 6</td></tr><tr><th>Qwen</th><td class="n">1 / 1</td><td class="n">10 / 2</td></tr></tbody></table>
+    <p class="note">Each LLM ran once in each mode. Each cell gives qualified designs / structurally unique hits (SUs) from one run of about 48 worker GPU-hours.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 12</small>On TNF-α, goals found fewer SUs per worker GPU-hour for Opus, the same for Sonnet and more for Qwen</div>
+    <div class="hint">Hover a point for the exact rate.</div>
+    <div id="rates-tnf" class="chart"></div>
+    <div class="legend"><span><i class="o"></i>SU-only</span><span><i class="s"></i>goals</span></div>
+    <figcaption><b>Figure 12</b> TNF-α hit throughput by LLM. Structurally unique hits per worker GPU-hour in the paired runs of Table 5. Each grey line joins the two modes for one LLM.</figcaption>
+  </figure>
+  <div class="text">
+    <p>In a separate goals run, the Opus Planner noticed that a design had passed the human AF2 criteria and had yet to be evaluated on mouse TNF. It requested the mouse prediction. AF2 placed the binder in a similar pose on both species.</p>
+    <p>For a comparison between modes, we evaluated redesigned variants after the paired Sonnet runs in Table 5. Each mode contributed 30 variants from three parent sequences. Both pH scoring methods predicted weaker binding at pH 6.0 than at 7.4 in 28 goals variants and 29 SU-only variants. Three goals variants and two SU-only variants met the combined criteria for human TNF, pH response and sequence quality. One goals variant and no SU-only variants passed all four mouse checks. In both AF2 and Boltz-2, a variant had to meet the mouse structure cutoffs and retain its parent's predicted pose and confidence. These counts cover only six parent sequences.</p>
+  </div>
+  <details><summary>Methods used in the TNF-α campaigns</summary>
+    <p>We used Complexa<a class="cite" data-k="complexa"></a>, PXDesign<a class="cite" data-k="pxdesign"></a>, BindCraft<a class="cite" data-k="bindcraft"></a>, BindCraft2<a class="cite" data-k="bindcraft2"></a>, RFdiffusion3<a class="cite" data-k="rfd3"></a> and ESMFold2-design<a class="cite" data-k="esm"></a> to generate candidates. ProteinMPNN<a class="cite" data-k="mpnn"></a> was the most frequently launched sequence redesign tool. Some runs also tried ArcRefine<a class="cite" data-k="arcrefine"></a> and Proton-PottsMPNN<a class="cite" data-k="proton"></a>.</p>
+  </details>
+
+  <div class="text"><h3 id="tnf-list">From campaign to final list</h3>
+    <p>For final selection, we reviewed sequences from the TNF campaigns that produced 1,490 qualifying records, along with later redesigns. In the largest pool, we screened for agreement across four predictors on human TNF, sequence quality and novelty, then grouped near-identical sequences. Combining representatives with other candidates that met the structural criteria for human TNF gave 150 distinct starting sequences (<span class="t" data-t="parent">parents</span>).</p>
+    <p>We obtained 845 variants from 108 of the 150 parents. The remaining parents lacked a suitable redesign site or closely resembled a parent already used. We kept 111 variants that met our sequence-quality and predicted pH-response criteria. Each also met the structural criteria for human TNF in all four predictors and retained its parent's predicted pose and confidence.</p>
+    <p>Among these variants, the largest set with less than 95% sequence identity between every pair contained 42. We ranked them first by predicted pH response, taking into account agreement between two pK<sub>a</sub> predictors and the number of supporting histidines. Predicted mouse binding came next. We submitted the top 40.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 13 · interactive</small>From 1,490 qualifying records to 40 pH variants</div>
+    <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="tnf"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
+    <div id="funnel-tnf" class="chart"></div>
+    <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:#b9c3c1"></i>step that adds new candidates</span><span><i style="background:var(--pass)"></i>final list</span></div>
+    <figcaption><b>Figure 13</b> How the TNF-α list was built. The parents came both from the campaign records and from later redesign rounds, so the 150 are not a strict subset of the 1,490. From the 845 onward, the bars count pH variants rather than their parents.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 6</b>How the TNF-α ranked list addressed each criterion</div>
+    <table class="rules"><tbody>
+      <tr><th>(1) Binds at pH 7.4, not at 6.0</th><td>Histidines added to each binder (Figure 11). Predicted pH response set the order first.</td></tr>
+      <tr><th>(2) Binds mouse TNF-α</th><td>Hotspots conserved in mouse (Figure 11). Evidence for mouse binding set the order second, but a variant with weak mouse evidence could still make the list.</td></tr>
+      <tr><th>(3) Lowest human K<sub>D</sub> at pH 7.4</th><td>Not used to order the list. Variants had to pass a four-predictor panel on human TNF-α and keep their parent's predicted pose and confidence.</td></tr>
+      <tr><th>Redesign after the campaigns</th><td>Histidines were placed by rule, with one round using Proton-PottsMPNN, at interface positions within 6.5 Å of a TNF-α lysine or arginine and closer to it than to any aspartate or glutamate; at most two acidic residues could be lost. pH metric: the PROPKA estimate of how much less favourable binding becomes at pH 6.0 than at 7.4, summed over the switch histidines and checked with pKAI+. Both had to be positive in the AF2 and Boltz-2 poses, with no minimum size.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>The TNF pH ranking followed a working hypothesis drawn from the EphA2 and TNFR2 designs of Ahn et al. In those datasets, binders with weaker binding at low pH had multiple contacts involving histidine<a class="cite" data-k="ahn"></a>. For TNF, we checked whether the proposed contacts appeared in both structure predictions and whether two pK<sub>a</sub> predictors agreed on the direction of the pH effect. Variants with three or four such histidines took priority, followed by evidence for mouse binding. Within the first 15 ranks, we also limited how many variants could come from each parent and fold family.</p>
+    <h4 class="sub">Results from other structure predictors</h4>
+    <p>We compared the structure predictions before redesign and again for the submitted variants. For the generator comparison, the 1,490 qualifying campaign records included 675 distinct sequences that passed a common strict AF2 screen on human TNF (Figure 14). Of those sequences, 194 also passed the relaxed checks in Boltz-2, ESMFold2 Full and ESMFold2 Fast.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 14</small>Of 675 TNF-α sequences that passed AF2, 194 also passed the three other predictors</div>
+    <div class="hint">Hover a bar for counts.</div>
+    <div id="tnf-gen" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass)"></i>also passed Boltz-2, ESMFold2 Full and ESMFold2 Fast</span><span><i style="background:#c9d6d3"></i>passed AF2 only</span></div>
+    <figcaption><b>Figure 14</b> How many distinct TNF binder sequences passed AF2, and how many of those also passed the other three predictors? The other three predictors were Boltz-2, ESMFold2 Full and ESMFold2 Fast. Each bar is one starting backbone generator (total 675 / 194).</figcaption>
+  </figure>
+  <div class="text">
+    <p>For final selection, each redesigned sequence had to meet the relaxed cutoffs on human TNF in all four predictors (binder pLDDT ≥ 80, iPAE ≤ 10.85&nbsp;Å and pose RMSD &lt; 3.5&nbsp;Å). All 40 submitted variants met that requirement, and 19 of them also passed the strict AF2 cutoffs.</p>
+    <p>Mouse TNF predictions helped set the order of the final 40. Nine variants passed the relaxed mouse cutoffs in both AF2 and Boltz-2. Of those nine, seven also retained their unmodified parent's predicted pose and confidence on mouse TNF (Figure 15).</p>
+  </div>
+  <figure class="card" id="fig-tnf-checks">
+    <div class="fig-title"><small>Figure 15 · interactive</small>Every TNF-α finalist passes the relaxed four-predictor panel; nine pass the relaxed mouse cutoffs and seven of those keep their parent's pose and confidence</div>
+    <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
+    <div class="scroll-x"><div class="matrix-wrap" id="mx-tnf"></div></div>
+    <figcaption><b>Figure 15</b> Layout as in Figure 9. <em>Loss at pH 6.0</em> shows the PROPKA estimate of how much binding weakens from pH 7.4 to pH 6.0 (log scale). Ranks 8 and 15 had the largest predicted changes. We also used agreement between predictors and evidence for mouse binding when ranking designs. Dark cells: recorded pass; light cells: no recorded pass.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">What made the final list</h4>
+    <p>The 40 submitted variants came from 30 parent sequences built on eight starting backbones. Complexa beam search supplied 28 entries, PXDesign 11 and Complexa Monte Carlo tree search the remaining entry. One beam-search backbone alone accounted for 27 entries, including ranks 1–4. Jobs proposed by Opus led to 35 entries and jobs proposed by Sonnet to four. One entry came from a job launched without an LLM.</p>
+    <h3 id="tnf-gallery">The first 16 designs</h3>
+    <p>Several blue ribbons look alike because 11 of the first 16 variants trace back to the same beam-search backbone. Some also share the same parent sequence before pH redesign. Ranks 1, 6 and 12 share one parent, ranks 2 and 3 share another, and ranks 9 and 11 share a third. AF2 predicts each binder on human TNF. The three shades of grey show its three identical subunits.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 16 · interactive</small>TNF-α ranks 1–16, as predicted by AF2 on the human trimer</div>
+    <div class="hint">Each panel starts with rank and length in amino acids (aa). Below the structure, read AF2 scores from left to right as pLDDT, iPAE (Å), and pose RMSD (Å) after aligning the targets. Target checks appear last. The alignment accounts for the three identical TNF subunits. Click a panel to enlarge.</div>
+    <div class="gal" id="gal-tnf"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>Binder (ribbon)</span><span><i style="background:#c7c9cc"></i>Target (surface)</span><span><i style="background:#26a64f"></i>Binder histidines</span></div>
+    <figcaption><b>Figure 16</b> Green sticks mark the binder histidines evaluated for pH response. The <strong>pH</strong> count tallies positive histidine contributions from two pH predictors on two human structures. <strong>Mouse</strong> counts the recorded mouse checks passed, including whether the variant kept its parent's pose. The denominator gives the number of available checks for that design.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= GLP1R ================= -->
+<section class="chapter target" id="glp1r" data-target="glp1r">
+  <div class="text">
+    <div class="kicker">Target 3 of 5 &nbsp;/&nbsp; GLP1R</div>
+    <h2>GLP1R: 39 groove binders and one shot at the activation pocket</h2>
+    <p class="lede">Only one of our GLP1R designs met our criterion for predicted contacts in the receptor's activation pocket. We placed it at rank 19 so it could be tested for activation if binding was confirmed. The other 39 submissions targeted a groove on the receptor surface.</p>
+  </div>
+  <nav class="where" aria-label="GLP1R sections"><a href="#glp1r-ask">Challenge</a><i>→</i><a href="#glp1r-site">Hotspots</a><i>→</i><a href="#glp1r-campaign">Campaign</a><i>→</i><a href="#glp1r-list">Final list</a><i>→</i><a href="#glp1r-gallery">Top 16</a></nav>
+  <div class="sheet narrow" id="glp1r-ask">
+    <table class="ask"><tbody>
+      <tr><th>Measured</th><td>Binding at pH 7.4; a cell-based assay of receptor activation</td></tr>
+      <tr><th>Objectives</th><td><ol><li>lowest K<sub>D</sub> among all binders</li><li>receptor activation relative to a reference agonist</li></ol></td></tr>
+      <tr><th>How the winner is chosen</th><td>Confirmed binders are tested in human cells expressing GLP1R with a cAMP-responsive reporter, compared with untreated cells and a reference agonist. The winner must activate the receptor; among activators, stronger activation ranks first, then higher affinity.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="glp1r-site">Target site and hotspots</h3>
+    <p>GLP-1 binds its receptor in two places (Figure 17). Its C-terminal half lies in a groove on the extracellular domain (the <strong>groove</strong>), and its first residues, 7–14, enter a pocket between the membrane helices and switch the receptor on (the <strong>activation pocket</strong>). Two related peptides show the split. Exendin-4, a GLP-1-like peptide drug, activates the receptor: its first eight residues match GLP-1 residues 7–14 and enter the activation pocket. Exendin(9-39), the same peptide without those eight residues, binds the groove but blocks the receptor.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 17</small>GLP-1 touches the receptor in two places; only the pocket switches it on</div>
+    <div class="hs">
+      <div id="hs-glp"></div>
+      <div class="glp-legend">
+        <h5>Hotspots on the receptor</h5>
+        <p><span class="num" style="background:var(--hot)">1</span><span><strong>Groove hotspots</strong> W39, Y69, W91 on the extracellular domain, used by every campaign.</span></p>
+        <p><span class="num" style="background:#b19cd2">2</span><span><strong>Pocket residues</strong> Y145/Y148, N300 and E387/L388, added to the groove hotspots only for the activation designs.</span></p>
+        <h5>Bound GLP-1, for reference (not hotspots)</h5>
+        <p><span class="num" style="background:#64646c">3</span><span><strong>GLP-1 residues ~15–36</strong> lie in the groove and give affinity.</span></p>
+        <p><span class="num" style="background:#1e1e22">4</span><span><strong>GLP-1 residues 7–14</strong> enter the pocket between the helices and switch the receptor on. Exendin(9-39) lacks them and blocks the receptor.</span></p>
+      </div>
+    </div>
+    <figcaption><b>Figure 17</b> GLP-1 bound to GLP1R in the cryo-EM structure 6X18, with the membrane placed as in the OPM database. The receptor is shown as a surface (extracellular domain darker), and the front of the helix bundle is cut away to show the peptide inside the pocket. The G protein bound below the receptor in 6X18 is not shown.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 7</b>GLP1R sites and hotspots</div>
+    <table><thead><tr><th></th><th><span class="sw" style="background:var(--hot)"></span>Groove</th><th><span class="sw" style="background:var(--purple)"></span>Activation pocket</th></tr></thead>
+    <tbody>
+      <tr><th>Hotspots</th><td>W39, Y69, W91</td><td>Groove hotspots plus Y145/Y148, N300 and E387/L388</td></tr>
+      <tr><th>Evidence for the site</th><td>Each within 3.6 Å of GLP-1 (PDB 6X18) and in contact with exendin(9-39)<a class="cite" data-k="runge"></a>; replacing Y69 reduced exendin-4's maximal cAMP response<a class="cite" data-k="koole"></a></td><td>Where GLP-1 residues 7–14 bind</td></tr>
+      <tr><th>(1) Lowest K<sub>D</sub></th><td>Main source of affinity</td><td>Groove hotspots kept for affinity</td></tr>
+      <tr><th>(2) Receptor activation</th><td>Probably none: exendin(9-39) binds here and blocks the receptor</td><td>Needed for activation</td></tr>
+      <tr><th>Finalists (of 40)</th><td>39, from all campaigns</td><td>1 (rank 19), from 5,760 designs generated during selection</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="glp1r-campaign">What the campaign produced</h3>
+    <p>The completed GLP1R campaigns used 1,181 worker GPU-hours. Across all runs, 28,786 design records passed the AF2 cutoffs on a short extracellular region of the receptor (the design <span class="t" data-t="crop">crop</span>). Clustering the passing structures gave 4,045 structurally unique hits (SUs).</p>
+    <p>We compared six combinations of LLM and planning mode. In five of them, runs found more SUs per worker GPU-hour when the Planner had access to RFD4-Proteina<a class="cite" data-k="rfd4"></a> (Table 8). The exception was Qwen in SU-only mode. It listed RFD4-Proteina as a fallback but never launched it, choosing BindCraft2<a class="cite" data-k="bindcraft2"></a> for 39 of its 44 jobs.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 18</small>With RFD4-Proteina available, five of six LLM–mode pairs found more SUs per GPU-hour</div>
+    <div class="hint">Hover a point for the exact rate. Panels share the horizontal axis.</div>
+    <div id="rates-glp1r" class="chart"></div>
+    <div class="legend"><span><i class="o"></i>SU-only</span><span><i class="s"></i>goals</span></div>
+    <figcaption><b>Figure 18</b> Structurally unique hits per worker GPU-hour. The first and second beam cohorts ran without RFD4-Proteina; the third panel ran with it available. Table 8 pools the two cohorts without RFD4-Proteina.</figcaption>
+  </figure>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 8</b>GLP1R structurally unique hits per worker GPU-hour by LLM, planning mode and access to RFD4-Proteina</div>
+    <table><thead><tr><th rowspan="2">LLM</th><th class="n" colspan="2">Without RFD4-Proteina</th><th class="n" colspan="2">With RFD4-Proteina</th></tr><tr><th class="n">SU-only</th><th class="n">goals</th><th class="n">SU-only</th><th class="n">goals</th></tr></thead>
+    <tbody><tr><th>Opus</th><td class="n">5.72</td><td class="n">5.93</td><td class="n">15.89</td><td class="n">10.49</td></tr><tr><th>Sonnet</th><td class="n">4.85</td><td class="n">6.45</td><td class="n">17.36</td><td class="n">17.02</td></tr><tr><th>Qwen</th><td class="n">4.59</td><td class="n">4.23</td><td class="n">2.62</td><td class="n">13.65</td></tr></tbody></table>
+  </div>
+  <div class="text">
+    <p>The goals prompt also asked the Planner to consider receptor activation. To compare the designs from the two planning modes, we took cluster representatives from six runs without RFD4-Proteina and checked whether four predictors agreed on the short receptor segment. For Sonnet, all four supported 107 of 223 representatives in goals and 31 of 136 in SU-only. For Opus and Qwen, a smaller fraction passed in goals. Receptor activation itself requires a cell-based test.</p>
+  </div>
+  <details><summary>Methods used in the GLP1R campaigns</summary>
+    <p>The campaigns used four search strategies in Complexa. Other generators included BindCraft<a class="cite" data-k="bindcraft"></a>, BindCraft2, ESMFold2-design<a class="cite" data-k="esm"></a> and PXDesign<a class="cite" data-k="pxdesign"></a>. ProteinMPNN<a class="cite" data-k="mpnn"></a> redesigned sequences. Later runs added RFD4-Proteina. When its jobs continued to find new structural clusters, the Planner requested more independent samples with the same settings.</p>
+  </details>
+
+  <div class="text"><h3 id="glp1r-list">From campaign to final list</h3>
+    <p>For final selection, we started with the 28,786 campaign records that passed AF2 on the short receptor segment. Merging sequences at 95% identity or higher left 23,034 designs. We aligned their AF2 poses to the experimental GLP1R structure (PDB 6X18) to check for clashes, membrane overlap and space for the experimental tag. Of the 7,265 designs that fit, 3,568 passed the competition prescreen, reached novelty level 3 or higher and passed a check for copied GLP-1-like peptide fragments.</p>
+    <p>We grouped these 3,568 designs at 50% sequence identity with MMseqs2 and a TM-score cutoff of 0.6 with Foldseek. We took one to three representatives per group and added the activation-pocket candidates. We used Boltz-2 to predict how these 1,567 designs would bind to the full receptor model (GLP1R residues 24–432). Of these, 626 passed the geometry and unpaired-cysteine checks. To qualify for the top 20, a campaign design had to meet two criteria. First, at least half its binder residues at the interface had to contact the receptor's N-terminal region through Q140. Second, its mean Boltz-2 ipSAE had to reach 0.592, the campaign pool median. In all, 312 campaign designs met both criteria.</p>
+    <p>We ranked designs within each predicted binding site by their average percentile rank across up to nine measures, including AF2 pLDDT, iPAE and RMSD, and Boltz-2 ipSAE and ipTM. For the top ranks, we also checked that the predicted pose held with the experimental tag attached. The final 40 comprised 39 campaign designs for the extracellular groove and one design at rank 19 selected for its predicted activation-pocket contacts.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 19 · interactive</small>From 28,786 AF2-passing records to 40 ranked designs</div>
+    <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="glp1r"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
+    <div id="funnel-glp1r" class="chart"></div>
+    <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:#b9c3c1"></i>step that adds new candidates</span><span><i style="background:var(--pass)"></i>final list</span></div>
+    <figcaption><b>Figure 19</b> How the GLP1R list was built. The 312 bar counts campaign designs that met the contact and ipSAE criteria; the activation-pocket design at rank 19 was judged separately, by its predicted pocket contacts (Figure 20).</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 9</b>How the GLP1R ranked list addressed each criterion</div>
+    <table class="rules"><tbody>
+      <tr><th>(1) Lowest K<sub>D</sub></th><td>Groove hotspots (Table 7). We kept candidates with Boltz-2 ipSAE at or above the campaign pool median and ordered them by a consensus score over confidence and quality measures (defined below).</td></tr>
+      <tr><th>(2) Receptor activation</th><td>Activation-pocket designs (Table 7): 95 entered the screen, and one passed the activation check (Figure 20); it holds rank 19.</td></tr>
+      <tr><th>Redesign after the campaigns</th><td>No sequence redesign after the campaigns.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>Winning the GLP1R challenge also requires receptor activation. We did not expect the 39 groove binders to activate the receptor (Table 7), so we looked for designs that reached the activation pocket. We used Boltz-2 to predict three known peptides on the full receptor model, then counted contacts with 21 pocket residues that only GLP-1's activating segment touches (Figure 20). In every prediction, the two activators made 19–20 contacts and the blocker made 5–8. We set the cutoff between them at 14 contacts.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 20 · interactive</small>Only one design touches the activation pocket like an activator</div>
+    <div class="hint">Hover a dot to see the contact count of that prediction.</div>
+    <div id="glp-contacts" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--purple);border-radius:50%"></i>known activator</span><span><i style="background:#5c6563;border-radius:50%"></i>known blocker</span><span><i style="background:var(--binder);border-radius:50%"></i>our design (rank 19)</span></div>
+    <figcaption><b>Figure 20</b> Does any design touch the activation pocket like an activator? Each dot is one Boltz-2 prediction on the full receptor model, placed by its contacts with the 21 activation-pocket residues. References: GLP-1(7-36), the active hormone, and exendin-4 activate the receptor; exendin(9-39), exendin-4 without its first eight residues, blocks it. The cut at 14 contacts separates the activators from the blocker; rank 19 is the only listed design above it.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Only one of our designs crossed that cutoff. Boltz-2 and Protenix placed it in the same pose (within 1.7&nbsp;Å), and both gave it interface confidence above the median of a reference set of 100 of our groove designs. Evidence for binding was mixed. Its mean Boltz-2 ipSAE on the full receptor model was 0.85 over three predictions, the highest on the list. Only Protenix met the structural criteria in both predictions for this design (Figure 21). We had no AF2 prediction for it. On the extracellular domain alone, its ipSAE of 0.88 was just above the 25th percentile of the reference set. We placed it at rank 19 so that the organisers could test it for activation as part of the top 20.</p>
+    <h4 class="sub">Results from other structure predictors</h4>
+    <p>The campaign comparison tested agreement on a short receptor segment. For the final 40, we asked whether the predicted poses held on the full receptor model. In the Boltz-2 predictions used for ranking, mean ipSAE ranged from 0.59 to 0.85 across the 40 designs, with three predictions per design.</p>
+    <p>We then compared four predictors on the full receptor model. For each of the 40 designs, we ran Boltz-2, Protenix, ESMFold2 Full and ESMFold2 Fast twice each. We assessed binder pLDDT, interface error (iPAE), pose RMSD and backbone clashes. For pose RMSD, we used the AF2 prediction as the reference for 39 designs and the original RFD4-Proteina design structure for rank 19. Twenty of the 40 designs met the criteria in all eight predictions (Figure 21). Most failed checks came from Protenix or ESMFold2 Full. In some cases, Protenix placed the binder at a different site.</p>
+  </div>
+  <figure class="card" id="fig-glp1r-checks">
+    <div class="fig-title"><small>Figure 21 · interactive</small>Twenty of 40 GLP1R designs pass all eight full-receptor predictions</div>
+    <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
+    <div class="scroll-x"><div class="matrix-wrap" id="mx-glp1r"></div></div>
+    <figcaption><b>Figure 21</b> Layout as in Figure 9. In the binding-site row (39/1), 39 designs targeted the extracellular groove (orange). We selected one design, rank 19 (purple), for its predicted contacts with the activation pocket. The consensus score averages each design's percentile ranks across up to nine measures of structural confidence and sequence quality (0 = worst, 1 = best). We used this score to order the groove designs within ranks 1–20 and 21–40 and assessed rank 19 separately. Each of the four lower rows shows one predictor. Both random seeds had to give a structure that met the criteria for the full receptor model. Figure 22 shows the AF2 scores on the shorter receptor segment for ranks 1–16.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">What made the final list</h4>
+    <p>RFD4-Proteina generated 23 of the final 40 designs, including the activation-pocket candidate. Complexa beam search generated the other 17. Of the 39 campaign designs, 21 came from Opus runs, 15 from Sonnet and three from Qwen. Across those same 39 designs, SU-only runs supplied 22 and goals runs supplied 17.</p>
+    <h3 id="glp1r-gallery">The first 16 designs</h3>
+    <p>All of the first 16 designs are predicted to bind the same extracellular groove. Eleven came from RFD4-Proteina and five from Complexa beam search. The beige surface marks the region we used during design. The candidate selected for its predicted contacts in the activation pocket is rank 19, outside this gallery.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 22 · interactive</small>GLP1R ranks 1–16, shown in their Boltz-2 poses on the full receptor</div>
+    <div class="hint">AF2 pLDDT / iPAE (Å) / binder-aligned RMSD (Å) on the short receptor segment used during design. Click a panel to enlarge.</div>
+    <div class="gal" id="gal-glp1r"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>Binder (ribbon)</span><span><i style="background:#c7c9cc"></i>Target (surface)</span><span><i style="background:#e8cfab"></i>Region used for design</span></div>
+    <figcaption><b>Figure 22</b> The blue ribbon shows the binder in its Boltz-2 pose on the full receptor model (GLP1R residues 24–432). <strong>Full receptor</strong> gives the number of predictions that met the structural criteria for that design, out of eight. Boltz-2, Protenix, ESMFold2 Full and ESMFold2 Fast each contributed two predictions.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= TfR1 ================= -->
+<section class="chapter target" id="tfr1" data-target="tfr1">
+  <div class="text">
+    <div class="kicker">Target 4 of 5 &nbsp;/&nbsp; TfR1</div>
+    <h2>TfR1: a conserved second site, and AF2 hits that drifted off target</h2>
+    <p class="lede">The suggested apical site differs between human and mouse TfR1, so we also designed for a conserved helical site; 30 of our 40 finalists target it. After refinement, 34 TfR1 designs met the AF2 qualification criteria even though their predicted poses had moved away from the intended site. When choosing sequences to test, we considered where the binder sat on human TfR1 and whether predictions also supported binding to mouse TfR1.</p>
+  </div>
+  <nav class="where" aria-label="TfR1 sections"><a href="#tfr1-ask">Challenge</a><i>→</i><a href="#tfr1-site">Hotspots</a><i>→</i><a href="#tfr1-campaign">Campaign</a><i>→</i><a href="#tfr1-list">Final list</a><i>→</i><a href="#tfr1-gallery">Top 16</a></nav>
+  <div class="sheet narrow" id="tfr1-ask">
+    <table class="ask"><tbody>
+      <tr><th>Measured</th><td>Human TfR1 at pH 7.4 and pH 6.0; mouse TfR1 at pH 7.4</td></tr>
+      <tr><th>Ranked by</th><td><ol><li>binds at pH 7.4 but not at pH 6.0</li><li>binds mouse TfR1 at pH 7.4 (only among designs with a human K<sub>D</sub> below 1 µM)</li><li>lowest human K<sub>D</sub> at pH 7.4</li></ol></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="tfr1-site">Target site and hotspots</h3>
+    <p>The challenge suggested the apical domain, but that domain is poorly conserved in mouse, which works against the second criterion. We therefore ran campaigns at two sites (Figure 23, left): the suggested <strong style="color:#d26b0c">apical</strong> patch, and the best-conserved patch a binder can reach, on the <strong style="color:var(--purple)">helical</strong> domain (Figure 23, right).</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 23 · interactive</small>The suggested apical site differs between human and mouse; the helical site barely does</div>
+    <div class="hs">
+      <div id="hs-tfr"></div>
+      <div><div class="hint" style="margin-top:0">Hover a bar for its definition.</div><div id="tfr-cons" class="chart"></div></div>
+    </div>
+    <figcaption><b>Figure 23</b> Left: where the two TfR1 sites sit on one subunit of the 11QC ectodomain dimer (second subunit lighter). Each colour is a separate hotspot set with its own campaigns: orange, the suggested apical site; purple, the helical-domain site, also purple in Figure 28. Right: how well each site is conserved in mouse, which matters for the second criterion. Each bar gives the share of exposed surface residues that differ between human and mouse TfR1. Top: the exposed residues within 8 Å of each hotspot set. Bottom: the median over surface patches across each domain. The apical site is even less conserved than its domain as a whole; the helical site is the best-conserved patch we found.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 10</b>TfR1 sites and hotspots</div>
+    <table><thead><tr><th></th><th><span class="sw" style="background:var(--hot)"></span>Apical site</th><th><span class="sw" style="background:var(--purple)"></span>Helical site</th></tr></thead>
+    <tbody>
+      <tr><th>Hotspots</th><td>L209, V210, Y211</td><td>F650, R651, S654</td></tr>
+      <tr><th>Evidence for the site</th><td>Parvovirus B19 (PDB 11RN), Machupo virus (3KAS) and designed binders (6WRV) bind this patch</td><td>The iron-regulating protein HFE binds here</td></tr>
+      <tr><th>(1) Binds at pH 7.4, not at 6.0</th><td colspan="2">Histidines placed on the binder next to a receptor lysine or arginine (Table 2). At the helical site, HFE already binds in this direction: tightly at cell-surface pH but not at the acidic pH inside the cell<a class="cite" data-k="lebron"></a></td></tr>
+      <tr><th>(2) Binds mouse TfR1</th><td>Two hotspots change (V210 to Asp, Y211 to Pro); 9 of 16 nearby exposed residues differ</td><td>All three hotspots conserved; 19 of HFE's 23 contact residues identical</td></tr>
+      <tr><th>Transferrin site</th><td>Left free, as the challenge recommends</td><td>Overlaps (residues 619–670)</td></tr>
+      <tr><th>Finalists (of 40)</th><td>10</td><td>30</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>The transferrin overlap was a known trade-off. In the body, a binder at the helical site would compete with transferrin, the iron carrier that TfR1 takes up. That is why the challenge recommended the apical domain, "so that transferrin can still dock and the receptor keeps recycling", and why binding such a functional epitope counts in a design's favour under the third criterion. For the competition the cost was small. The organisers confirmed that the assay contains no transferrin, and the challenge states that the recommended epitope "is a hint, not a rule: a design that binds elsewhere is measured and ranked all the same". The helical site therefore risked at most the epitope credit in the third criterion, while favouring the first two.</p>
+
+    <h3 id="tfr1-campaign">What the campaign produced</h3>
+    <p>At the apical site on human TfR1, 955 design records passed AF2 in runs without RFD4-Proteina<a class="cite" data-k="rfd4"></a>, and 2,182 passed in runs with RFD4-Proteina available. Clustering the structures within each condition gave 91 structurally unique hits (SUs) without RFD4-Proteina and 685 with it, or 0.16 and 1.20 SUs per worker GPU-hour, respectively. Because different runs can find similar structures, we also clustered all 3,137 records from both conditions together. This gave 720 SUs across the apical-site campaigns.</p>
+    <p>Each row of Table 11 counts SUs for one LLM and planning mode. The same fold can appear in more than one row. For the bottom row, we clustered the designs from all runs in each column. This gave 91 SUs without RFD4-Proteina and 685 with it.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>0.16 → 1.20</b><span>SUs per worker GPU-hour, without → with RFD4-Proteina</span></div>
+    <div class="stat"><b>91 → 685</b><span>SUs within each condition (12 runs each)</span></div>
+    <div class="stat"><b>720</b><span>SUs when all 3,137 apical records are clustered together</span></div>
+    <div class="stat"><b>2,038 / 2,182</b><span>AF2-qualified designs from RFD4-Proteina in runs that offered it</span></div>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 24</small>At the apical site, every LLM in both modes found more SUs per GPU-hour once RFD4-Proteina was on the menu</div>
+    <div class="hint">Hover a point for the exact rate. Panels share the horizontal axis.</div>
+    <div id="rates-tfr1" class="chart"></div>
+    <div class="legend"><span><i class="o"></i>SU-only</span><span><i class="s"></i>goals</span></div>
+    <figcaption><b>Figure 24</b> TfR1 hit throughput by LLM. Each point pools two runs of about 48 worker GPU-hours.</figcaption>
+  </figure>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 11</b>AF2-qualified designs and structurally unique hits at the apical site on TfR1</div>
+    <table><thead><tr><th>LLM and mode</th><th class="n">Without RFD4-Proteina</th><th class="n">With RFD4-Proteina</th></tr></thead>
+    <tbody>
+      <tr><th>Opus, SU-only</th><td class="n">106 / 37</td><td class="n">331 / 147</td></tr>
+      <tr><th>Opus, goals</th><td class="n">143 / 34</td><td class="n">297 / 150</td></tr>
+      <tr><th>Sonnet, SU-only</th><td class="n">264 / 43</td><td class="n">559 / 247</td></tr>
+      <tr><th>Sonnet, goals</th><td class="n">173 / 30</td><td class="n">289 / 166</td></tr>
+      <tr><th>Qwen, SU-only</th><td class="n">187 / 21</td><td class="n">524 / 255</td></tr>
+      <tr><th>Qwen, goals</th><td class="n">82 / 28</td><td class="n">182 / 102</td></tr>
+    </tbody>
+    <tfoot><tr><th>All runs grouped together</th><td class="n">955 / 91</td><td class="n">2,182 / 685</td></tr></tfoot></table>
+    <p class="note">Each cell gives AF2-qualified designs / SUs across two runs of about 48 worker GPU-hours each. The last row groups all 12 runs in each condition before counting SUs.</p>
+  </div>
+  <div class="text">
+    <p>The goals prompt asked for binding to human TfR1 at pH 7.4, weaker binding at pH 6.0 and binding to mouse TfR1. With RFD4-Proteina available, Opus found 147 SUs in SU-only and 150 in goals across its two runs per mode. Sonnet and Qwen found more SUs in SU-only. Without RFD4-Proteina, Opus cited human–mouse sequence similarity at the binding interface in both of its goals runs. It requested no mouse structure predictions during either run.</p>
+    <p>After the campaigns, we used ESMFold2 Fast to evaluate the AF2-qualified sequences from the 24 apical-site runs on human and mouse TfR1. Counting each sequence once per mode, 67 of 1,159 goals sequences and 49 of 1,967 SU-only sequences met both confidence cutoffs on both species (ipSAE ≥ 0.5, binder pLDDT ≥ 80). Of these, seven and five, respectively, also showed a histidine contact consistent with a possible pH response in the human complex.</p>
+    <p>Without RFD4-Proteina, 47/398 goals sequences and 9/557 SU-only sequences passed on both species. One Opus run accounted for 34 of the 47, including 33 ArcRefine designs that AF2 had placed more than 10&nbsp;Å from the intended site on human TfR1. Requiring the binder to also lie within 5&nbsp;Å of that site in AF2 narrowed the difference to 13/398 and 7/557 (Figure 36). Both modes received the target description, but goals also provided sequence comparisons and additional redesign tools, so we cannot tell how much the prompt contributed. With RFD4-Proteina, similar fractions passed the two-species confidence cutoffs (20/761 and 40/1,410).</p>
+  </div>
+  <div class="callout warm"><span class="tag">Watch-out</span>The 955 AF2-qualified designs from runs without RFD4-Proteina included 341 ProteinMPNN<a class="cite" data-k="mpnn"></a> redesigns and 80 ArcRefine<a class="cite" data-k="arcrefine"></a> refinements. ArcRefine produced the first SU in one run, but <strong>76 of its 80 AF2-qualified designs were predicted to bind away from the intended site</strong>. For 34 of those designs, the binder before refinement had contacted the intended site.</div>
+  <details><summary>Methods used in the TfR1 campaigns</summary>
+    <p>The first apical-site runs used PXDesign<a class="cite" data-k="pxdesign"></a>, Complexa<a class="cite" data-k="complexa"></a>, ESMFold2-design<a class="cite" data-k="esm"></a> and BindCraft2<a class="cite" data-k="bindcraft2"></a>. They also used ProteinMPNN for sequence redesign and ArcRefine<a class="cite" data-k="arcrefine"></a> for structure refinement. The runs with RFD4-Proteina also launched PXDesign, Complexa, BindCraft<a class="cite" data-k="bindcraft"></a>, BindCraft2 and ESMFold2-design, and used ProteinMPNN for sequence redesign. RFD4-Proteina produced 2,038 of the 2,182 AF2-qualified designs in these runs.</p>
+  </details>
+
+  <div class="text"><h3 id="tfr1-list">From campaign to final list</h3>
+    <p>We started the apical-site redesign with the 955 AF2-qualified records from runs without RFD4-Proteina and the 2,182 from runs with it (Table 11). We kept 2,841 distinct sequences whose predicted poses touched the intended site and had no major clashes with the full receptor. We used predicted human TfR1 complexes to choose binders from this apical pool and from campaigns targeting the helical site for histidine redesign. We replaced selected binder residues near a receptor lysine or arginine with histidine, without Proton-PottsMPNN<a class="cite" data-k="proton"></a>. At pH 6.0, histidine is more likely to gain a positive charge than at pH 7.4, which can increase repulsion at the interface. We also used ProteinMPNN to redesign selected binders from the apical pool, using predicted complexes with human TfR1 alone or with both human and mouse TfR1.</p>
+    <p>We screened 611 histidine variants with reference structure predictions alongside original campaign sequences and ProteinMPNN redesigns. For each sequence, we used ESMFold2 Fast to predict two complexes, one with the corresponding human TfR1 region and one with the mouse region. We checked for structural support on both species (ipSAE ≥ 0.5 and binder pLDDT ≥ 80) and for a histidine contact consistent with a possible pH response.</p>
+    <p>Across these three groups, we selected 336 distinct sequences for follow-up. We ran ESMFold2 Fast and Boltz-2 twice per species for each sequence. On the predicted human complexes, we used PROPKA and pKAI+ to assess whether the histidines could contribute to weaker binding at pH 6.0 than at 7.4. The sequence and structure novelty screen excluded 127 designs below level 3 on a four-level scale, leaving 209 candidates. We prioritized consistent human TfR1 predictions, then considered reproducible pH evidence and support for binding to mouse TfR1.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 25 · interactive</small>From 3,137 apical-site records to 30 helical and 10 apical designs</div>
+    <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="tfr1"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
+    <div id="funnel-tfr1" class="chart"></div>
+    <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:#b9c3c1"></i>step that adds new candidates</span><span><i style="background:var(--pass)"></i>final list</span></div>
+    <figcaption><b>Figure 25</b> How the TfR1 list was built. The first two bars count apical-site designs only. Helical-site designs enter at the histidine-redesign step, and the 336 follow-up sequences combine histidine variants, original campaign sequences and ProteinMPNN redesigns from both sites.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 12</b>How the TfR1 ranked list addressed each criterion</div>
+    <table class="rules"><tbody>
+      <tr><th>Binding to human TfR1</th><td>Needed for every criterion. Two ESMFold2 Fast and two Boltz-2 predictions on the human receptor; consistent human predictions came first in the ranking.</td></tr>
+      <tr><th>(1) Binds at pH 7.4, not at 6.0</th><td>Binder histidines (Table 10). We screened for a histidine contact consistent with a pH response and checked it with PROPKA and pKAI+. Reproducible pH evidence counted in the ranking.</td></tr>
+      <tr><th>(2) Binds mouse TfR1</th><td>Most finalists target the conserved helical site (Table 10). We screened candidates on both species and used repeated support on mouse TfR1 when ranking the finalists.</td></tr>
+      <tr><th>(3) Lowest human K<sub>D</sub> at pH 7.4</th><td>Not scored separately; covered only by the consistent human predictions that came first in the ranking.</td></tr>
+      <tr><th>Redesign after the campaigns</th><td>pH metric: for each histidine, the change in binding free energy between pH 6.0 and 7.4, computed from its pK<sub>a</sub> in the bound and separated complex (positive favours release at pH 6.0), from PROPKA and from pKAI+. A site counted when both values were positive; this is a sign test, not an effect-size cutoff, and no global pH-score cutoff was used. The histidine ring also had to lie within 5 Å of the receptor.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>We gave repeated structural support across models and seeds more weight than a pK<sub>a</sub> estimate, so a strong pH score could not rescue a weak structure. A histidine counted as pH evidence only if it lay within 6.5&nbsp;Å of a receptor lysine or arginine with no closer aspartate or glutamate, two pK<sub>a</sub> predictors agreed on the direction, and the same position recurred in both structure models.</p>
+    <p>That priority also affected which binding sites appeared in the top 20. We relaxed the soft limit on helical-site designs from 14 to 18 because enforcing it would have introduced apical designs with weaker full-receptor and mouse support. Our earlier list, made on 1 November, had put nine histidine variants at ranks 1–9 ahead of designs with stronger structural support. Figure 26 compares the two lists. More designs in the final top 20 met each computational check, including the check for recurring histidine evidence.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 26</small>More designs in the final top 20 met each computational check, including the check for recurring histidine evidence</div>
+    <div class="hint">Hover a row for both counts.</div>
+    <div id="tfr-compare" class="chart"></div>
+    <div class="legend"><span><i style="background:#a9b4b1;border-radius:50%"></i>earlier list (1 November)</span><span><i style="background:var(--pass);border-radius:50%"></i>final list</span></div>
+    <figcaption><b>Figure 26</b> Evidence in the TfR1 top 20 of the earlier, histidine-first list (1 November) and of the final, structure-first list. The first five rows count designs whose pose was supported repeatedly in that test; the last two count designs with recurring histidine evidence, as defined in the text, and designs at the helical site.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">Results from other structure predictors</h4>
+    <p>The campaign comparison covered apical-site sequences evaluated with ESMFold2 Fast. For the final 40, we evaluated designs from both sites on the corresponding human and mouse receptor regions. We ran ESMFold2 Fast and Boltz-2 twice per species. On human TfR1, all 40 designs met both cutoffs (ipSAE ≥ 0.5 and binder pLDDT ≥ 80) in all four predictions.</p>
+    <p>On mouse TfR1, 24 of the 40 designs met the same cutoffs in all four predictions. All 24 targeted the helical site. In Boltz-2 alone, 25 of the 30 helical-site designs and one of the ten apical-site designs passed both repeats (Figure 27).</p>
+  </div>
+  <figure class="card" id="fig-tfr1-checks">
+    <div class="fig-title"><small>Figure 27 · interactive</small>All 40 TfR1 designs pass on the human receptor; all 24 that pass on mouse TfR1 target the helical site</div>
+    <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
+    <div class="scroll-x"><div class="matrix-wrap" id="mx-tfr1"></div></div>
+    <figcaption><b>Figure 27</b> Layout as in Figure 9. <em>His evidence</em> means that both structure models supported the same histidine site, as described above. We evaluated each final sequence on the corresponding receptor region. A prediction had to meet both cutoffs, ipSAE ≥ 0.5 and binder pLDDT ≥ 80.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">What made the final list</h4>
+    <p>From the 209 candidates that passed the novelty screen, we selected 30 helical-site and ten apical-site designs. The final 40 included 24 unchanged campaign sequences, 13 histidine variants and three ProteinMPNN redesigns. RFD4-Proteina supplied 35 of their starting structures and PXDesign supplied five.</p>
+    <p>Opus runs contributed 18 entries, Sonnet 17 and Qwen five. Across both sites, 39 entries came from SU-only and one from goals. All helical-site campaigns used SU-only, so only the apical-site runs allowed a comparison of the two modes.</p>
+    <h3 id="tfr1-gallery">The first 16 designs</h3>
+    <p>Boltz-2 predicts each binder on the full extracellular domain of human TfR1. Purple marks the helical binding region. Fourteen of the first 16 designs target this region. Ranks 8 and 9 target the apical site instead, which explains why their blue ribbons sit away from the purple surface.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 28 · interactive</small>TfR1 ranks 1–16, shown in their Boltz-2 poses on the full human ectodomain</div>
+    <div class="hint">Boltz-2 binder pLDDT / ipSAE (mean of two predictions on the human crop); AF2 pLDDT / iPAE / binder-aligned RMSD where an AF2 prediction of the exact sequence exists. Click a panel to enlarge.</div>
+    <div class="gal" id="gal-tfr1"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>Binder (ribbon)</span><span><i style="background:#c7c9cc"></i>Target (surface)</span><span><i style="background:#b094cf"></i>Helical region (619–670)</span></div>
+    <figcaption><b>Figure 28</b> <strong>pH</strong> counts how many of two models (ESMFold2 Fast and Boltz-2) support a role for the same binder histidine in weaker binding at pH 6.0 than at 7.4. <strong>Mouse</strong> counts how many of four predictions on the mouse TfR1 crop passed both cutoffs (ipSAE ≥ 0.5 and binder pLDDT ≥ 80). Each model contributed two predictions. "AF2 unavailable" means we have no AF2 prediction for that final sequence. At ranks 8 and 9 (*), AF2 reported binding-site iPAE and no RMSD.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= pMHC ================= -->
+<section class="chapter target" id="pmhc" data-target="pmhc">
+  <div class="text">
+    <div class="kicker">Target 5 of 5 &nbsp;/&nbsp; KRAS G12D pMHC</div>
+    <h2>pMHC: when Boltz-2 gave similar scores to mutant and wild type</h2>
+    <p class="lede">A mutant-selective T-cell receptor had similar Boltz-2 scores with mutant and wild-type KRAS peptides. We therefore ranked designs by predicted contacts and confidence on the mutant complex.</p>
+  </div>
+  <nav class="where" aria-label="pMHC sections"><a href="#pmhc-ask">Challenge</a><i>→</i><a href="#pmhc-site">Hotspots</a><i>→</i><a href="#pmhc-campaign">Campaign</a><i>→</i><a href="#pmhc-list">Final list</a><i>→</i><a href="#pmhc-gallery">Top 16</a></nav>
+  <div class="sheet narrow" id="pmhc-ask">
+    <table class="ask"><tbody>
+      <tr><th>Measured</th><td>HLA-A*11:01 holding one of three things in its peptide groove: (a) mutant KRAS fragment, <span class="pep">VVVGA<b>D</b>GVGK</span> (G12D); (b) wild-type KRAS fragment, <span class="pep">VVVGA<b style="color:inherit">G</b>GVGK</span>; (c) no peptide</td></tr>
+      <tr><th>Ranked by</th><td><ol><li>binds the mutant but not the wild type</li><li>no binding without peptide</li><li>lowest K<sub>D</sub> to the mutant</li></ol></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="pmhc-site">Target site and hotspots</h3>
+    <p>HLA-A*11:01 holds the 10-residue fragment lengthwise in its <em>peptide groove</em>, a cleft between two helices on the top surface of HLA, where a binder can reach it (Figure 29). The mutant and wild-type fragments differ only at position 6: aspartate (D) instead of glycine (G), residue 12 of full-length KRAS. In the mutant structure (PDB 7OW6), that aspartate points down into the groove rather than up towards a binder. We used two hotspot sets on the fragment (Figure 29).</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 29</small>The single mutated residue points into the groove, away from an approaching binder</div>
+    <div class="hs">
+      <div id="hs-pmhc"></div>
+      <div>
+        <div class="pepgrid" id="pepgrid" aria-label="Hotspot sets on the KRAS G12D peptide"></div>
+      </div>
+    </div>
+    <figcaption><b>Figure 29</b> Left: where the KRAS G12D peptide (gold) sits, viewed from above the HLA-A*11:01 groove (grey) as a binder would approach. Red: the mutated aspartate at position 6. Labels P1, P6 and P10 mark positions in the fragment. Right: hotspot sets on the KRAS G12D fragment presented by HLA-A*11:01. Gold follows the peptide colour of the structure figures.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 13</b>KRAS G12D pMHC hotspot sets</div>
+    <table><thead><tr><th></th><th><span class="sw" style="background:var(--gold)"></span>Set 1</th><th><span class="sw" style="background:#f4d390"></span>Set 2</th></tr></thead>
+    <tbody>
+      <tr><th>Hotspots</th><td>Positions 4–8, including position 6</td><td>Positions 4, 5 and 7–9, leaving out position 6</td></tr>
+      <tr><th>Evidence for the site</th><td>Conditions generation on the mutation</td><td>Only 8.8 Å² of the position-6 side chain stays exposed, against 85 Å² in the free fragment; even the T-cell receptor in 7OW6 touches it only through its backbone</td></tr>
+      <tr><th>(1) Binds the mutant, not the wild type</th><td colspan="2">Neither set creates specificity on its own, so every finalist had to contact position 6, and we compared predictions on the mutant and wild-type targets afterwards</td></tr>
+      <tr><th>(2) No binding without peptide</th><td colspan="2">Both sets lie on the peptide, which the peptide-free target lacks</td></tr>
+      <tr><th>Finalists (of 40)</th><td>19</td><td>21</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="text"><h3 id="pmhc-campaign">What the campaign produced</h3>
+    <p>The completed pMHC campaigns used 1,777 worker GPU-hours. In the runs used for final selection, 6,752 AF2 evaluations passed the strict cutoffs on the mutant complex. Removing identical sequences left 6,681 distinct binders for screening. Grouping those binders by structure gave 1,275 structurally unique hits (SUs).</p>
+    <p>Table 14 compares SU-only and goals in matched campaigns. Both modes aimed to find more SUs per worker GPU-hour. In goals mode, we also asked for binders that recognized HLA carrying the mutant peptide and avoided HLA carrying the wild-type peptide or no peptide. Opus found more SUs in SU-only in both runs. For Sonnet and Qwen, the mode that found more SUs changed between runs. Figure 30 gives the corresponding SUs per worker GPU-hour.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 14</b>AF2-qualified designs and structurally unique hits on mutant KRAS pMHC by LLM and planning mode</div>
+    <table><thead><tr><th rowspan="2">LLM</th><th class="n" colspan="2">Run 0</th><th class="n" colspan="2">Run 1</th></tr><tr><th class="n">SU-only</th><th class="n">goals</th><th class="n">SU-only</th><th class="n">goals</th></tr></thead>
+    <tbody><tr><th>Opus</th><td class="n">180 / 96</td><td class="n">151 / 79</td><td class="n">361 / 165</td><td class="n">308 / 141</td></tr><tr><th>Sonnet</th><td class="n">142 / 81</td><td class="n">144 / 90</td><td class="n">330 / 164</td><td class="n">103 / 36</td></tr><tr><th>Qwen</th><td class="n">138 / 68</td><td class="n">6 / 3</td><td class="n">60 / 15</td><td class="n">213 / 115</td></tr></tbody></table>
+    <p class="note">Each cell gives AF2-qualified designs / SUs for one 12-hour campaign. In Run 1, we fixed a lookup that could return an empty result when the controller requested past results for a design method and its settings. Compare planning modes within each run.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 30</small>Neither planning mode won consistently: for Sonnet and Qwen the better mode flipped between runs</div>
+    <div class="hint">Hover a point for the exact rate. Panels share the horizontal axis.</div>
+    <div id="rates-pmhc" class="chart"></div>
+    <div class="legend"><span><i class="o"></i>SU-only</span><span><i class="s"></i>goals</span></div>
+    <figcaption><b>Figure 30</b> KRAS G12D pMHC hit throughput by LLM.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We also compared predicted mutant preference between planning modes. We used candidates that both Protenix and Boltz-2 evaluated. We counted a design if both models gave the mutant an ipSAE more than 0.10 higher than the wild type. Neither planning mode consistently had a higher fraction in this comparison.</p>
+    <p>In <strong>goals+auto</strong> mode, Protenix automatically evaluated a binder from each new structural cluster against three forms of HLA: with the mutant peptide, with the wild-type peptide and without a peptide. Across four runs, we logged 213 such evaluations. When the Planner mentioned these evaluations, it only discussed when to run them. We found no evidence that the automatic checks increased SUs per worker GPU-hour. Some Protenix predictions distorted the groove in HLA that holds the peptide, so we repeated the structure predictions for final selection.</p>
+  </div>
+  <details><summary>Methods used in the pMHC campaigns</summary>
+    <p>RFD4-Proteina<a class="cite" data-k="rfd4"></a> generated 6,287 of the 6,681 distinct sequences. Across the RFD4-Proteina jobs that produced the final designs, T-REX varied the number of samples per job, which target atoms guided generation, the number of sampling steps and the number of recycling iterations. The five highest-ranked designs all came from follow-up jobs using RFD4-Proteina settings that had already produced a new SU.</p>
+    <p>Of the remaining sequences, 286 came from PXDesign<a class="cite" data-k="pxdesign"></a>, 103 from ProteinMPNN<a class="cite" data-k="mpnn"></a> redesign, four from BindCraft2<a class="cite" data-k="bindcraft2"></a> and one from Complexa<a class="cite" data-k="complexa"></a>. The campaigns also launched BindCraft<a class="cite" data-k="bindcraft"></a> and ESMFold2-design<a class="cite" data-k="esm"></a>.</p>
+  </details>
+
+  <div class="text"><h3 id="pmhc-list">From campaign to final list</h3>
+    <p>Final selection began with the AF2 poses for all 6,681 distinct campaign sequences. The binder had to contact the central part of the mutant peptide, avoid distant HLA sites and leave at least 8&nbsp;Å of space for the experimental tag. We then checked binder confidence (ESMFold2 Fast pLDDT ≥ 70), novelty against the PDB and Swiss-Prot, and the competition's sequence requirements. Together, these checks left 1,113 candidates (Figure 31).</p>
+    <p>For contact at the intended binding site (Figure 31), at least 20% of the target atoms a binder touches had to belong to the peptide; we call this its <em>peptide share</em>. 20% is the share for the T-cell receptor in 7OW6, which recognises the peptide. A binder below it gets most of its contacts from HLA. HLA is identical in all three test targets; only the peptide differs. Such a binder would likely also bind the wild-type and peptide-free targets, failing the first two criteria.</p>
+    <p>From the 1,113 candidates, we chose 441 for evaluation with Protenix and Boltz-2. We gave priority to designs that contacted the mutant residue and ranked in the top third by the fraction of contacted target atoms belonging to the peptide. We also included representatives of different folds and all eligible sequences made by methods other than RFD4-Proteina alone. Each model predicted binding to HLA with the mutant peptide, the wild-type peptide and no peptide. We excluded a design if no usable prediction recovered its intended pose on the mutant, or if either model placed it at an excluded site. We also excluded it if either model recovered the pose on peptide-free HLA with an ipSAE at least as high as on the mutant. These checks left 239 candidates.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 31 · interactive</small>From 6,681 distinct sequences to 40 distinct folds</div>
+    <div class="ctrl"><span>Bar length</span><span class="seg" data-funnel-scale="pmhc"><button type="button" aria-pressed="true" data-v="log">log scale</button><button type="button" aria-pressed="false" data-v="lin">linear scale</button></span></div>
+    <div id="funnel-pmhc" class="chart"></div>
+    <div class="legend"><span><i style="background:#6fa3a4"></i>candidates kept at each step</span><span><i style="background:var(--pass)"></i>final list</span></div>
+    <figcaption><b>Figure 31</b> How the KRAS G12D pMHC list was built across 53 runs. The step to 441 is a chosen subset for the costlier three-target predictions rather than a pass/fail filter; the remaining steps remove designs.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We assigned priority using AF2 predictions on the mutant complex, before evaluating the wild-type and peptide-free conditions. Position 6 is the only residue that differs between the mutant and wild-type peptides. The highest-priority designs contacted position 6 and ranked in the top third by peptide share. We recorded the wild-type scores separately. For a T-cell receptor known to prefer the mutant, Boltz-2 confidence changed little when we substituted the wild-type peptide (Figure 32). Removing the peptide produced a much clearer drop. We therefore used the peptide-free comparison as a filter and the mutant score to rank designs within each priority group.</p>
+  </div>
+  <figure class="card narrow">
+    <div class="fig-title"><small>Figure 32 · interactive</small>Swapping in the wild-type peptide barely changes confidence; removing the peptide does</div>
+    <div class="hint">Hover a line to highlight one design.</div>
+    <div id="pmhc-states" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>40 submitted designs</span><span><i class="d"></i>7OW6 T-cell receptor (known to prefer the mutant)</span></div>
+    <figcaption><b>Figure 32</b> Boltz-2 interface confidence for each submitted pMHC design (blue) and for the G12D-specific T-cell receptor of 7OW6 (dark grey) with the G12D peptide, the wild-type peptide and no peptide. Swapping in the wild-type peptide barely changes confidence, even for the receptor that is known to distinguish the two.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 15</b>How the pMHC ranked list addressed each criterion</div>
+    <table class="rules"><tbody>
+      <tr><th>(1) Binds the mutant, not the wild type</th><td>Every finalist contacts position 6 (Table 13). Designs with high-priority contact to the mutant residue and the surrounding peptide were ranked first. We used the wild-type predictions afterwards to assess mutant preference; they did not remove designs.</td></tr>
+      <tr><th>(2) No binding without peptide</th><td>Binders had to contact the central peptide and avoid HLA regions far from it. We removed designs predicted to bind away from the peptide, and designs whose peptide-free ipSAE was at least as high as their mutant ipSAE while keeping the binding pose.</td></tr>
+      <tr><th>(3) Lowest K<sub>D</sub> to the mutant</th><td>Within each priority group, mean ipSAE on the mutant complex across Protenix and Boltz-2 set the order.</td></tr>
+      <tr><th>Redesign after the campaigns</th><td>One ProteinMPNN sequence redesign on an RFD4-Proteina backbone, judged by the same checks as the other candidates; no redesign-specific metric was used.</td></tr>
+    </tbody></table>
+  </div>
+  <div class="text">
+    <p>We ranked the 239 candidates first by priority group and then by mean ipSAE on the mutant complex across the two models. We used the mutant score because even for a T-cell receptor known to prefer the mutant, Boltz-2 gave almost equal scores to the two complexes (0.928 for the mutant and 0.937 for the wild type). We therefore left the mutant–wild-type score difference out of the ranking. We selected 40 designs with distinct folds. We reserved one of the 40 places for a sequence made by a method other than RFD4-Proteina alone.</p>
+    <h4 class="sub">Results from other structure predictors</h4>
+    <p>For each of the final 40 binders, we compared the mutant and wild-type complexes in Protenix and Boltz-2. For each model, we subtracted the wild-type ipSAE from the mutant ipSAE. The median difference was small in both models, 0.011 for Protenix and 0.015 for Boltz-2. Six of the 40 scored more than 0.10 higher on the mutant in both models (Figure 33). Binding measurements will tell us whether the binders actually prefer the mutant. Removing the peptide gave a different result. Both models gave every one of the final 40 a lower ipSAE on peptide-free HLA than on the mutant complex. The median drop was 0.78 for Protenix and 0.74 for Boltz-2. We had already used the peptide-free comparison to select these designs.</p>
+  </div>
+  <figure class="card" id="fig-pmhc-checks">
+    <div class="fig-title"><small>Figure 33 · interactive</small>All 40 pMHC designs lose confidence without the peptide; six score more than 0.10 higher on the mutant in both models</div>
+    <div class="hint">Hover a column to see one design. Click a column in ranks 1–16 to open its structure.</div>
+    <div class="scroll-x"><div class="matrix-wrap" id="mx-pmhc"></div></div>
+    <figcaption><b>Figure 33</b> Layout as in Figure 9. Target-state comparisons with Protenix and Boltz-2. The ipSAE gap is the mean interface-confidence score on the mutant minus the mean on the condition named in the row. We counted gaps above 0.1 for wild type and above zero for peptide-free MHC. Figure 34 shows AF2 scores on the mutant complex for ranks 1–16. Priority group: contact with position 6 and a peptide share in the top third. G12D confidence (mean of Protenix and Boltz-2) sets the order within the group. We reserved rank 20 for a sequence made by a method other than RFD4-Proteina alone. A ProteinMPNN redesign on an RFD4-Proteina backbone took this place. It scored below rank 21.</figcaption>
+  </figure>
+  <div class="text">
+    <h4 class="sub">What made the final list</h4>
+    <p>RFD4-Proteina generated the backbones for all 40 submissions. For 39 designs, we submitted the amino acid sequence that RFD4-Proteina generated. The reserved place went to a ProteinMPNN redesign at rank 20. Opus runs contributed 21 designs, Sonnet runs 14 and Qwen runs five. By planning mode, 24 came from SU-only, 14 from goals and two from goals+auto.</p>
+    <h3 id="pmhc-gallery">The first 16 designs</h3>
+    <p>All 16 panels show AF2 predictions on the same mutant peptide–MHC complex. The blue binders occupy the same groove on HLA and represent 16 different folds. Gold marks the peptide, and red marks the mutant aspartate at position 6.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 34 · interactive</small>pMHC ranks 1–16: sixteen folds on one peptide groove</div>
+    <div class="hint">AF2 pLDDT / iPAE (Å) / binder-aligned RMSD (Å) on the mutant complex. Click a panel to enlarge.</div>
+    <div class="gal" id="gal-pmhc"></div>
+    <div class="legend"><span><i style="background:var(--binder)"></i>Binder (ribbon)</span><span><i style="background:#c7c9cc"></i>Target (surface)</span><span><i style="background:var(--gold)"></i>Peptide</span><span><i style="background:var(--mut)"></i>Mutant aspartate</span></div>
+    <figcaption><b>Figure 34</b> <strong>Mutant preference</strong> counts how many of two predictors (Protenix and Boltz-2) gave the mutant peptide–MHC complex a mean interface-confidence score (ipSAE) more than 0.10 above the wild-type complex. We recorded that difference separately from the selection score.</figcaption>
+  </figure>
+</section>
+
+<!-- ================= ORIGINS ================= -->
+<section class="chapter" id="origins">
+  <div class="text">
+    <div class="kicker">Across targets</div>
+    <h2>Where the final designs came from</h2>
+    <p>Of the 199 binder sequences we submitted across five targets, <strong>190 traced back to a job that an LLM had proposed</strong> to generate the starting backbone. A single backbone could contribute several submissions. On TNF, for example, 27 of the 40 submissions shared one starting backbone. Table 16 counts each submitted sequence once and identifies the tool that generated its starting structure.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 35 · interactive</small>RFD4-Proteina and Complexa beam search made the starting backbones for most of the 199 entries</div>
+    <div class="ctrl"><span>Color by</span><span class="seg" id="origin-mode"><button type="button" aria-pressed="true" data-v="tool">design tool</button><button type="button" aria-pressed="false" data-v="llm">LLM behind the job</button></span></div>
+    <div id="origins-chart" class="chart"></div>
+    <div class="legend" id="origins-legend"></div>
+    <figcaption><b>Figure 35</b> Each bar is one target's final list; each segment counts submitted sequences by the tool that generated their starting structure (Complexa search strategies grouped) or by the LLM that had proposed that job. EGFR's seven non-LLM entries came from jobs specified in the campaign script before the run began; the TNF-α entry came from a job launched without an LLM; the GLP1R activation-pocket design came from the selection stage. Counts follow the final files identified by the team as of 9 November.</figcaption>
+  </figure>
+  <div class="sheet">
+    <div class="cap"><b>Table 16</b>Origins of the binders on all five final ranked lists</div>
+    <table><thead><tr><th>Target</th><th class="n">Starting backbone from an LLM-proposed job</th><th>Original design tool</th><th>Final sequences</th></tr></thead>
+    <tbody>
+      <tr><th>EGFR</th><td class="n">32 / 39</td><td>24 beam, 11 ESMFold2-design, 3 BindCraft, 1 FK</td><td>15 unchanged parents and 24 pH variants</td></tr>
+      <tr><th>TNF-α</th><td class="n">39 / 40</td><td>28 beam, 11 PXDesign, 1 MCTS</td><td>40 pH variants from 30 parent sequences on eight starting backbones</td></tr>
+      <tr><th>GLP1R</th><td class="n">39 / 40</td><td>23 RFD4-Proteina (one selection-stage output), 17 beam</td><td>40 direct outputs</td></tr>
+      <tr><th>TfR1</th><td class="n">40 / 40</td><td>35 RFD4-Proteina, 5 PXDesign</td><td>24 campaign sequences, 13 histidine variants and 3 MPNN redesigns</td></tr>
+      <tr><th>pMHC</th><td class="n">40 / 40</td><td>40 RFD4-Proteina</td><td>39 direct outputs and 1 MPNN redesign</td></tr>
+    </tbody></table>
+    <p class="note">Complexa used beam search, Feynman–Kac (FK) steering or Monte Carlo tree search (MCTS). An LLM proposal counts even if the controller later launched the job automatically. For EGFR, the other seven submissions came from jobs specified in the campaign script before the run began. Counts follow the final files identified by the team as of 9 November.</p>
+  </div>
+
+  <div class="text">
+    <p>We also compared the submitted designs with each other and with known proteins (Table 17).</p>
+    <h3 id="novelty">How novel were the designs on our final lists?</h3>
+    <p>A new structural hit in a campaign can still resemble a known protein. When we combined runs, we clustered their qualifying structures together. A single cluster could contain many different sequences. For submission, we first checked each list for nearly identical sequences. We also compared the designs with known proteins to assess novelty. The organizers required unique, de novo designs with adequate sequence and structural diversity from known proteins, as described in the <a href="https://proteinbase.com/competitions/anthropic-adaptyv-2026/challenges/egfr">competition FAQ, question 8</a>. The portal reported novelty on a four-point scale. In our submission records, levels 3 and 4 passed.</p>
+  </div>
+  <div class="sheet">
+    <div class="cap"><b>Table 17</b>Sequence diversity and novelty checks used to select the five ranked lists</div>
+    <table class="rules"><tbody>
+      <tr><th>EGFR</th><td>During ranking we required less than 50% sequence identity to the closest hit in the Protein Data Bank (PDB) and Swiss-Prot, a curated protein sequence database. The portal subsequently rejected 14 of the first 32 designs. We used those results to calibrate a local estimate combining MMseqs2 sequence matches and Foldseek structural matches against the PDB when rebuilding the list. We have direct portal scores for the first 32 designs.</td></tr>
+      <tr><th>TNF-α</th><td>We selected variants below 95% pairwise sequence identity. The final batch passed the organizer's prescreen, with each of the 40 in its own sequence cluster. A separate local comparison found no sequence hit that triggered the novelty rule. After selection, we recorded each design's closest PDB structural match. The TM-scores, normalized to the design length, ranged from 0.660 to 0.789.</td></tr>
+      <tr><th>GLP1R</th><td>We merged campaign sequences at 95% identity, required local novelty level 3 or higher, and screened for fragments grafted from known GLP-1-like peptides. All 40 submitted designs had local novelty level 3.</td></tr>
+      <tr><th>TfR1</th><td>Of the 336 candidates, 127 received local novelty level 2 and were removed. All 40 listed entries had local level 3. A final MMseqs2 clustering pass at 95% sequence identity led us to replace one near-duplicate.</td></tr>
+      <tr><th>KRAS G12D pMHC</th><td>We compared candidates with PDB and Swiss-Prot using MMseqs2 sequence searches and Foldseek structural searches. The sequence screen allowed at most 70% identity for hits covering at least half the query. We kept one entry per fold cluster, confirmed that no two final sequences were 95% identical or more, and reran the organizer's prescreen on the final batch. All 40 passed.</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ================= LESSONS ================= -->
+<section class="chapter" id="lessons">
+  <div class="text">
+    <div class="kicker">What we learned across five targets</div>
+    <h2>Did adding the competition goals help?</h2>
+    <p>Across the targets we could compare, <strong>neither planning mode consistently performed better on the predicted properties</strong>. At submission, we had no experimental measurements of these properties for our designs.</p>
+  </div>
+  <figure class="card">
+    <div class="fig-title"><small>Figure 36 · interactive</small>Neither planning mode came out ahead across the target-specific predictions</div>
+    <div class="hint">Hover a bar for the counts behind each fraction.</div>
+    <div id="modes-chart" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--goals)"></i>goals</span><span><i style="background:var(--su)"></i>SU-only</span></div>
+    <figcaption><b>Figure 36</b> Target-specific predictions by planning mode. Fractions show how many of the evaluated designs met each criterion. Lower predicted K<sub>D</sub> means tighter binding. GLP1R binding strength is shown as text because it is a median predicted K<sub>D</sub>, not a fraction.</figcaption>
+  </figure>
+  <div class="text">
+    <p><strong>TfR1.</strong> After the TfR1 campaigns, we evaluated the AF2-qualified sequences with ESMFold2 Fast on both human and mouse TfR1. In runs without RFD4-Proteina, 11.8% of goals sequences and 1.6% of SU-only sequences met the confidence cutoffs on both species (Figure 36). One Opus run accounted for 34 of the 47 goals sequences that passed. These included 33 ArcRefine designs that AF2 placed more than 10&nbsp;Å from the intended binding site. When we also required contact with that site in the campaign AF2 prediction, the rates were closer (3.3% and 1.3%, respectively). With RFD4-Proteina, the two modes had similar pass rates on the confidence cutoffs alone. Both modes received the TfR1 target description. Without RFD4-Proteina, goals also provided human–mouse sequence comparisons and additional redesign tools. Opus cited sequence similarity at the binding interface in both of its goals runs, but requested no mouse structure predictions during either run. We cannot tell how much the prompt contributed to the difference. Across both TfR1 setups, a similar fraction of the sequences that met the confidence cutoffs on both species had a predicted pH-sensitive contact (7/67 in goals, 5/49 in SU-only).</p>
+    <p><strong>TNF-α.</strong> In one goals run on TNF-α, Opus noted that a design had passed the human AF2 criteria and requested a prediction on mouse TNF. The model placed the binder in a similar pose on both species. A separate comparison of paired Sonnet runs covered 30 redesigned variants from three parents per mode. Most variants in both modes passed the pH criterion. One goals variant and no SU-only variants passed all four mouse checks. For EGFR, we had no paired runs to compare pH selectivity or mouse binding.</p>
+    <p><strong>GLP1R.</strong> For GLP1R affinity, we compared 198 goals and 134 SU-only designs that passed all four predictors in six runs without RFD4-Proteina. We took the median <a href="https://doi.org/10.1093/bioinformatics/btw514">PRODIGY</a> K<sub>D</sub> estimate across four structures per design, then across designs per mode. The two medians were similar, and the direction varied by LLM. For activation, we compared pocket contacts in full-receptor Boltz-2 predictions from six runs with RFD4-Proteina, before final filtering. Only a cell assay can establish activation.</p>
+    <p><strong>pMHC.</strong> For pMHC, we compared candidates from the runs in Table 14 selected for evaluation by Protenix and Boltz-2. Each predictor had to give the mutant a higher ipSAE than peptide-free HLA and score it more than 0.10 above wild-type pMHC. Few designs passed both tests.</p>
+
+    <h2 id="af2-reward" style="margin-top:56px">What did we learn from using AF2 as a reward?</h2>
+    <p>Some generators used AF2 scores to guide the search. We also used AF2 for design qualification. We then checked whether other models predicted the same pose and whether the binder was at the intended site. On TNF-α, 675 distinct sequences passed the strict AF2 cutoffs, but only 194 also passed the relaxed cutoffs in all three other predictors. On TfR1, some refined designs passed AF2 even though their predicted poses missed the intended site. Isolating the effect of the reward itself would require matched runs with and without the AF2 reward.</p>
+
+    <h2 id="next" style="margin-top:56px">What we would track in the next campaign</h2>
+    <p>We used SUs to track the different structures found in each campaign. To choose designs for testing, we also looked at the predicted binding site and the properties each challenge required. For TfR1, we compared the predicted binding site before and after refinement. For pMHC, Boltz-2 gave similar scores for the mutant and wild-type peptides even for a receptor known to prefer the mutant. We left that score difference out of the ranking.</p>
+    <p>In the next campaign, we would report three counts to the Planner:</p>
+  </div>
+  <figure class="plain">
+    <div class="next3">
+      <div><b>1 · Distinct qualified sequences</b>How many different sequences pass the qualification cutoffs.<span class="ex">Example from TNF-α: 675 distinct sequences passed the strict AF2 screen.</span></div>
+      <div><b>2 · Structural clusters</b>How many clusters those sequences form, the SU count we already track.<span class="ex">Many sequences can fall into one cluster.</span></div>
+      <div><b>3 · Clusters that hold up</b>Repeat the predictions with another model or on the full target, and count each cluster in which at least one design kept its predicted binding pose.<span class="ex">Sequence-level example from TNF-α: of the 675 sequences that passed strict AF2, 194 also passed the relaxed cutoffs in all three other predictors.</span></div>
+    </div>
+  </figure>
+  <div class="text">
+    <p>We could use these counts to choose the next jobs and select designs for testing. Experiments would then show which designs bind under the requested conditions and, for GLP1R, which designs activate the receptor.</p>
+  </div>
+</section>
+
+<!-- ================= NOTES ================= -->
+<section class="chapter methods" id="notes">
+  <div class="text">
+    <div class="kicker">Notes &amp; data</div>
+    <h2>How the figures were made</h2>
+    <p><b>Structure galleries.</b> The 80 gallery panels are PyMOL ray traces made directly from the archived predicted complexes, each rendered at 1900 × 1900 pixels; only outer white margins are trimmed. Camera views face the binding pocket and are chosen separately for each complex. The panels illustrate predicted poses and are not superposed in a common frame. Ranks and lengths follow the final submission files (GLP1R: the 40-row listed set). Each model's binder chain was matched to its sequence, allowing an extra initiator methionine; length labels exclude that residue.</p>
+    <p><b>Evidence matrices.</b> The five matrices cover all 199 final-list rows, with no display cutoff; rank 1 has the highest submission priority. EGFR predictor rows record membership in the set of models that supported each design's rank; an empty cell is absence of documented support, not necessarily a measured failure. All thresholds use full precision.</p>
+    <p><b>Throughput panels.</b> All rate charts use the same unit (SUs per worker GPU-hour) and the same LLM order. Rates come from our final campaign records; for GLP1R we use rates recomputed after the runs rather than those logged while they ran.</p>
+    <p><b>Hotspot structures</b> are space-filling renders of target structures with hotspots, made from the target PDB files. The pK<sub>a</sub> chart, tag diagram and all charts are redrawn for the web from the same numbers as our report figures.</p>
+    <p class="downloads">
+      <a href="data/campaign-rates.csv" download>Campaign rates (CSV)</a>
+      <a href="data/rank-checks.csv" download>Check matrices (CSV)</a>
+      <a href="data/rank-keys.csv" download>Ranking keys (CSV)</a>
+      <a href="data/gallery-scores.csv" download>Gallery scores (CSV)</a>
+    </p>
+    <p class="note" style="font:13px var(--sans);color:var(--muted)">The downloads contain the values behind the rate charts, check matrices, ranking keys and gallery labels. They do not include binder sequences.</p>
+
+    <h3>How to cite T-REX</h3>
+    <div class="cite-box">@article{jeon2026agentic,
+  title   = {Agentic campaign control for high-throughput de novo binder design},
+  author  = {Jeon, Minkyu and Song, Jinyeop and Kim, Jina and Zhong, Ellen D},
+  journal = {bioRxiv},
+  year    = {2026}
+}</div>
+
+    <h3>References</h3>
+    <ol class="refs" id="refs"></ol>
+    <a class="top" href="#top">↑ Back to the top</a>
+  </div>
+</section>
+
+</article>
+</main>
+<div class="tt" id="tt" role="tooltip"></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Design viewer"><button class="x" type="button" aria-label="Close">×</button><div class="box"><div class="pic"><img alt=""></div><div class="info"></div></div></div>
+</body>
+</html>

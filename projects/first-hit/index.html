@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do more hits mean fewer empty shortlists? | Minkyu Jeon</title>
+  <meta name="description" content="A retrospective analysis of 7,296 protein assay records. We separate the first hit from additional hits and ask whether totals can show which shortlists lost every positive.">
+  <meta property="og:title" content="Do more hits mean fewer empty shortlists?">
+  <meta property="og:description" content="In one comparison, 98.3% of the increase in the average number of hits came from hits beyond the first.">
+  <link rel="stylesheet" href="/assets/css/site-shell.css">
+  <link rel="stylesheet" href="article.css">
+  <script defer src="/assets/js/site-shell.js"></script>
+  <script defer src="figures.js"></script>
+</head>
+<body>
+<main>
+<article>
+
+<!-- ================= MASTHEAD ================= -->
+<header class="mast" id="top">
+  <div class="kicker"><a href="../">Projects</a> &nbsp;/&nbsp; Scientific evaluation</div>
+  <h1>Do more hits mean fewer empty shortlists?</h1>
+  <p class="deck">We revisited 7,296 protein assay records. In one comparison, 98.3% of the increase in the average number of hits came from hits beyond the first.</p>
+  <div class="byline"><span>15 December 2026</span><i>·</i><span>Research note, about 15 minutes</span><i>·</i><a href="#methods">Methods &amp; data</a></div>
+  <div class="chips" aria-label="At a glance">
+    <div class="chip"><b>7,296</b><span>tested records with recorded outcomes</span></div>
+    <div class="chip"><b>3</b><span>archives: Anthropic, Overath, BenchBench VHH</span></div>
+    <div class="chip"><b>39</b><span>target groups (one target in one archive)</span></div>
+    <div class="chip"><b>98.3%</b><span>of the mean gain in one comparison came from hits beyond the first</span></div>
+    <div class="chip"><b>21–456</b><span>possible newly empty shortlists behind the same totals</span></div>
+  </div>
+</header>
+<p class="status"><b>A retrospective analysis.</b> We reanalyzed aggregate results from an earlier replay of archived assay outcomes. The estimates describe these already-tested cohorts. They do not measure the effect of a new method or a prospective lab campaign.</p>
+
+<!-- ================= CONTENTS BAR ================= -->
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <a href="#findings">Findings</a><a href="#guide">Notation</a><a href="#setup">1 · Replay</a><a href="#first">2 · First hit</a><a href="#pairs">3 · 105 comparisons</a><a href="#misses">4 · Hidden reversals</a><a href="#keep">Takeaway</a><a href="#methods">Methods</a>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ================= KEY FINDINGS ================= -->
+<section class="findings" id="findings">
+  <div class="kicker">In brief</div>
+  <h2>What a higher average hit count did and did not tell us</h2>
+  <p class="bottom"><b>In short:</b> In these records the mean gain gave a much clearer signal than the change in complete misses. The two measures usually moved together, but the average alone could not tell us how much progress came from a first hit.</p>
+  <ol>
+    <li><div><strong>In the fixed comparison, almost all of the gain came from hits beyond the first.</strong> Review raised the average from 4.935 to 5.090 hits per 20. Of that +0.155, 98.3% came from additional hits and 1.7% from finding a first hit. <a class="jump" href="#first">First hit →</a></div></li>
+    <li><div><strong>The mean gain’s interval excludes zero; the change in miss risk is uncertain.</strong> The 95% interval for the mean gain is +0.030 to +0.281 hits. The risk of missing every available hit fell from 3.719% to 3.378%, but its interval runs from −1.108 to +0.142 percentage points. <a class="jump" href="#fig-intervals">Figure 4 →</a></div></li>
+    <li><div><strong>The two measures usually point the same way.</strong> Across 105 pairs of score summaries, the method with more hits also had a lower miss risk in 60 of the 73 comparisons with a gap of at least 0.10 hits. In none of the other 13 were both the hit gain and the risk increase clear. <a class="jump" href="#pairs">Comparisons →</a></div></li>
+    <li><div><strong>Totals cannot show who lost.</strong> Review had 41 fewer complete misses, but the group totals allow anywhere from 21 to 456 shortlists that went from a hit to no hit. <a class="jump" href="#misses">Reversals →</a></div></li>
+  </ol>
+</section>
+
+<!-- ================= READING GUIDE ================= -->
+<section class="guide" id="guide">
+  <div class="text">
+    <div class="kicker">Before we start</div>
+    <h2>Why count the first hit separately?</h2>
+    <p>Imagine a lab with room to test 20 of 50 proposed proteins. A <strong>hit</strong> is a protein that meets the study’s experimental criterion for binding to its target. If the lab wants a starting point for its next study, going from zero hits to one can change the plan. Going from eight to nine gives the lab another option, but it already had a starting point.</p>
+  </div>
+  <figure class="card narrow" id="fig-sketch">
+    <div class="fig-title"><small>Figure 1</small>Both changes add one hit, but only the first one removes an empty shortlist</div>
+    <div class="hint">Hover a row to see its hit count.</div>
+    <div id="sketch" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass);border-radius:50%"></i>hit already on the shortlist</span><span><i style="background:var(--goals);border-radius:50%"></i>the one added hit</span><span><i style="background:#fff;border:1.5px solid #b8c2bf;border-radius:50%"></i>no hit</span></div>
+    <figcaption><b>Figure 1</b> Two illustrative changes. Each row represents 20 selections. A filled circle marks a positive assay result. Both changes add one hit.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Many benchmarks report how many hits a method finds on average. We wanted to know how much a better average tells us about a different question. <strong>When there is a hit to find, how often does a shortlist miss every one?</strong></p>
+    <p>We can ask both questions about the same decisions because all 50 entries in each pool already have experimental outcomes. We examined the archived totals from a replay of these decisions. This lets us separate finding a first hit from finding additional hits. Dotted terms show their definition when you hover or tap them.</p>
+  </div>
+  <dl class="dl">
+    <div><dt>Hit</dt><dd>A tested protein that meets its study’s experimental criterion for binding. Each archive keeps its own criterion.</dd></div>
+    <div><dt>Group</dt><dd>One target in one archive. The 39 groups share 33 normalized target names.</dd></div>
+    <div><dt>Draw, pool</dt><dd>50 records drawn at random from one group, with labels hidden during ranking. Each group has 400 draws.</dd></div>
+    <div><dt>Shortlist</dt><dd>The 20 records a method keeps from a pool. Every method sees the same pools.</dd></div>
+    <div><dt><i>M</i>, <i>H</i></dt><dd><i>M</i> = hits available in the pool of 50; <i>H</i> = hits kept on the shortlist of 20.</dd></div>
+    <div><dt>Complete miss</dt><dd><i>H</i> = 0 although <i>M</i> ≥ 1: there was a hit to find and the shortlist kept none. Draws with <i>M</i> ≥ 1 are called <em>eligible</em>.</dd></div>
+    <div><dt>E[·], P(·)</dt><dd>Average and probability over all draws.</dd></div>
+    <div><dt>Miss risk <i>R</i></dt><dd>P(<i>H</i> = 0 | <i>M</i> ≥ 1) within a group, then averaged with equal weight over the 38 groups that have such draws. <em>Lower is better.</em></dd></div>
+    <div><dt>Percentage point</dt><dd>The unit for changes in a percentage. A change of one point means, for example, 3% to 4%.</dd></div>
+    <div><dt>Single score, review</dt><dd>The two shortlisting methods in our fixed comparison (Section&nbsp;1).</dd></div>
+  </dl>
+  <div class="example">
+    <div class="eq"><i>H</i> = 3 → <b>1</b> + 2</div>
+    <div><strong>Worked example.</strong> A shortlist with three hits counts once as a first hit and twice as additional hits (the split used in Figure&nbsp;3). If instead the pool held <i>M</i> = 3 hits and none made the shortlist, <i>H</i> = 0 and the draw counts as a complete miss. If <i>M</i> = 0, no method could have found a hit, so the draw is left out of the miss risk.</div>
+  </div>
+</section>
+
+<!-- ================= 1. REPLAY ================= -->
+<section class="chapter" id="setup">
+  <div class="text">
+    <div class="kicker">01 &nbsp;/&nbsp; The replay</div>
+    <h2>How do we compare two shortlists fairly?</h2>
+    <p class="lede">Every method in the replay shortlisted 20 records from the same pools of 50 already-tested records, so the comparisons below hold the tested records and their outcomes fixed and change only how the 20 are chosen.</p>
+    <p>A structure prediction model can estimate its confidence in the interface where two proteins meet. One such score is <span class="t" data-t="ipsae">ipSAE</span>, an <a href="https://doi.org/10.1101/2025.02.10.637595">interface score based on predicted alignment errors</a>. A high score expresses confidence in a predicted interface. Only the recorded assay determines whether we count a hit here.</p>
+    <p>We used three archives of tested designs. Anthropic and Overath report on designed protein binders. BenchBench reports on VHHs, the small binding domains often called nanobodies. Each archive uses its own experimental criteria. We kept those labels and compared methods on identical sets within each archive and target.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 1</b>Records included in the replay</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Archive</th><th class="n">Tested records used</th><th class="n">Hits</th><th class="n">Target groups</th><th class="n">Groups with hits</th></tr></thead>
+      <tbody>
+        <tr><th><a href="https://huggingface.co/datasets/Anthropic/claude-protein-binder-design/blob/main/data/docs/WETLAB.md">Anthropic</a></th><td class="n">1,285</td><td class="n">353</td><td class="n">14</td><td class="n">13</td></tr>
+        <tr><th><a href="https://zenodo.org/records/15722219">Overath et al.</a></th><td class="n">3,326</td><td class="n">363</td><td class="n">9</td><td class="n">9</td></tr>
+        <tr><th><a href="https://huggingface.co/datasets/benchling/benchbench-nanobodydesign">BenchBench VHH</a></th><td class="n">2,685</td><td class="n">176</td><td class="n">16</td><td class="n">16</td></tr>
+      </tbody>
+      <tfoot><tr><th>Combined</th><td class="n">7,296</td><td class="n">892</td><td class="n">39</td><td class="n">38</td></tr></tfoot>
+    </table></div>
+    <p class="note">A group is one target in one archive. A hit is a source-defined positive binding outcome. The 39 groups share 33 normalized target names. These are analysis subsets of the releases.</p>
+  </div>
+  <div class="text">
+    <p>For each group, the earlier replay drew 50 records at random, hid the labels during ranking, and kept 20. It repeated this 400 times. All methods saw the same draws. A record could appear again in another draw, so the 15,600 shortlists per method reuse the same experimental evidence.</p>
+  </div>
+  <figure class="card" id="fig-draw">
+    <div class="fig-title"><small>Figure 2</small>In one matched draw, every method shortlists 20 of the same 50 records</div>
+    <div class="next3">
+      <div><b>50 in the pool</b>One target in one archive.<span class="ex"><i>M</i> available hits</span></div>
+      <div><b>20 shortlisted</b>Each method sees the same pool.<span class="ex"><i>H</i> retained hits</span></div>
+      <div><b>Reveal outcomes</b>Count every retained hit.<span class="ex">Check whether <i>H</i> = 0 when <i>M</i> ≥ 1</span></div>
+    </div>
+    <figcaption><b>Figure 2</b> One matched draw. If three of the original 50 are hits and none make the shortlist, <i>M</i> = 3 and <i>H</i> = 0. This counts as a complete miss. If <i>M</i> = 0, no method could have found a hit.</figcaption>
+  </figure>
+  <div class="text">
+    <p>We began with one previously examined comparison. The <strong>single-score</strong> shortlist used ESMFold2-Fast. The <strong>review</strong> shortlist kept entries shared by the ESMFold2-Fast and Mol-1 shortlists. ESMFold2-Full resolved the remaining places among the entries where the two disagreed. Both lists always contained 20 entries. This comparison fixes the number of selections. The review used more model outputs. We call this the <strong>fixed comparison</strong>.</p>
+  </div>
+</section>
+
+<!-- ================= 2. FIRST HIT ================= -->
+<section class="chapter" id="first">
+  <div class="text">
+    <div class="kicker">02 &nbsp;/&nbsp; The first hit</div>
+    <h2>Where did the extra hits come from?</h2>
+    <p class="lede">Almost all of review’s gain in the average came from hits beyond the first. The change in the chance of a complete miss was small and uncertain.</p>
+    <p>Review raised the average from <strong>4.935 to 5.090 hits per 20</strong>. To understand the difference, give every nonempty shortlist one point for its first hit, then count the remaining hits separately. A shortlist with three hits contributes one plus two. An empty shortlist contributes zero to both terms.</p>
+  </div>
+  <figure class="card" id="fig-decomp">
+    <div class="fig-title"><small>Figure 3 · interactive</small>98.3% of the gain in mean hits came from hits beyond the first</div>
+    <div class="hint">Hover the bar for values before and after review.</div>
+    <div class="formula" role="img" aria-label="Mean hit count equals probability of at least one hit plus mean hits beyond one">
+      <div><strong>E[<i>H</i>]</strong><span>Mean hit count</span></div><b>=</b><div class="first"><strong>P(<i>H</i> ≥ 1)</strong><span>Chance of any hit</span></div><b>+</b><div class="extra"><strong>E[max(<i>H</i> − 1, 0)]</strong><span>Mean additional hits</span></div>
+    </div>
+    <div id="decomp" class="chart"></div>
+    <figcaption><b>Figure 3</b> Split of the net change in the fixed comparison, +0.15519 hits per shortlist. E means average and P means probability over all draws. The first term rose from 84.263% to 84.526%, or 0.263 percentage points. Its contribution in count units is 0.00263.</figcaption>
+  </figure>
+  <div class="text">
+    <p>That calculation includes every draw. For the risk of missing an available hit, we restrict the denominator to the <strong>13,642 draws with at least one available hit (<i>M</i> ≥ 1)</strong>. Within each group we calculate <strong>R = P(H = 0 &nbsp;|&nbsp; M ≥ 1)</strong>. We then average those risks equally across the 38 groups with such draws.</p>
+    <p>The estimated risk fell from <strong>3.719% to 3.378%</strong>. How confident can we be about the direction of that change?</p>
+  </div>
+  <figure class="card" id="fig-intervals">
+    <div class="fig-title"><small>Figure 4 · interactive</small>The interval for the mean gain stays above zero; the change in miss risk could still be an increase</div>
+    <div class="hint">Hover an interval for its values.</div>
+    <div id="intervals" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--deep);border-radius:50%"></i>estimate</span><span><i style="background:var(--pass);height:4px"></i>paired 95% bootstrap interval</span><span><i style="background:none;border-left:2px dashed #8b9894;width:2px;border-radius:0"></i>no change</span></div>
+    <figcaption><b>Figure 4</b> Review minus single score. Each dot shows the estimate. Lines show paired 95% bootstrap intervals across target names. The two panels have different units. A negative change in miss risk favors review.</figcaption>
+  </figure>
+  <div class="text">
+    <p>The interval for the mean gain stays above zero. The interval for the change in miss risk crosses zero. Even the one-sided 95% upper limit allows an increase of 0.092 percentage points. The results support an increase in the average hit count. They leave open whether review meets a strict requirement of no increase in mean risk.</p>
+  </div>
+  <details><summary>Why does 0.263 differ from 0.341 percentage points?</summary><p>For a given group, the chance of finding any hit is P(M ≥ 1) × (1 − R). The pool is shared between methods, so the change in that chance is −P(M ≥ 1) × ΔR. The factor P(M ≥ 1) varies by group. The first-hit term includes all 39 groups. Conditional risk excludes one group that had no positives.</p></details>
+</section>
+
+<!-- ================= 3. 105 COMPARISONS ================= -->
+<section class="chapter" id="pairs">
+  <div class="text">
+    <div class="kicker">03 &nbsp;/&nbsp; 105 comparisons</div>
+    <h2>How often do the two measures agree?</h2>
+    <p class="lede">Usually. In most comparisons, the score that found more hits on average also missed every hit less often. The exceptions share data, so they cannot estimate how often a new method causes harm.</p>
+    <p>A single example could be unusual. For a separate check, we used the five individual model scores and the ten possible two-model averages. Comparing each of these 15 summaries with every other one gives 105 pairs. The disagreement review above is outside this set.</p>
+    <p>For each pair, we start with the method that found more hits on average. We then ask whether it also missed all the available hits less often. At a gap of at least 0.10 hits per shortlist, equivalent to one additional hit per ten shortlists on average, <strong>60 of 73 comparisons pointed in the same favorable direction</strong>. In 13, the method with more hits also had a higher estimated risk of a complete miss.</p>
+  </div>
+  <figure class="card" id="fig-pairs">
+    <div class="fig-title"><small>Figure 5 · interactive</small>In most comparisons, the method with more hits also missed less often</div>
+    <div class="hint">Choose an archive and a minimum gap. Hover a mark for the count it belongs to.</div>
+    <div class="ctrl"><span>Archive</span><span class="seg" id="pair-archive"><button type="button" aria-pressed="true" data-v="combined">All three</button><button type="button" aria-pressed="false" data-v="Anthropic">Anthropic</button><button type="button" aria-pressed="false" data-v="Overath">Overath</button><button type="button" aria-pressed="false" data-v="VHH">BenchBench VHH</button></span></div>
+    <div class="ctrl"><span>Minimum gap in mean hits</span><span class="seg" id="pair-gap"><button type="button" aria-pressed="false" data-v="non_tied">any nonzero</button><button type="button" aria-pressed="false" data-v="at_least_005">0.05</button><button type="button" aria-pressed="true" data-v="at_least_010">0.10</button><button type="button" aria-pressed="false" data-v="at_least_020">0.20</button></span></div>
+    <p class="pairtitle" aria-live="polite"><strong id="pair-n">73</strong> of 105 pairs meet the cutoff. Hits beyond the first account for at least 90% of the mean gain in <b id="pair-extra">56 of 73</b>.</p>
+    <div id="pairs-chart" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass)"></i>more hits and lower miss risk</span><span><i style="background:var(--goals)"></i>more hits but higher miss risk</span><span><i style="background:var(--fail)"></i>gap below the cutoff</span></div>
+    <noscript><p>The figure shows all archives at a gap of 0.10. The aggregate file below includes every setting.</p></noscript>
+    <figcaption><b>Figure 5</b> Each mark is one comparison. Change the archive or minimum gap to see how the counts move. We recalculate the direction within each archive and sort the marks by outcome. The same mark position can represent a different pair after a change.</figcaption>
+  </figure>
+  <div class="text">
+    <p>The 0.10 gap sets a scale for reading the plot. It carries no statistical significance. At 0.20, only 3 of 63 comparisons pointed in opposite directions. The comparisons share model scores, targets and draws, so 13 out of 73 cannot estimate how often a new method will cause harm.</p>
+    <p>We checked how sensitive those 13 results were. Both signs persisted in eight comparisons when we left out each target name in turn, and in four when we left out each archive in turn. <strong>None of the 13 showed clear increases on both measures</strong> under separate 95% bootstrap checks. Treat the apparent reversals as prompts to inspect the evidence.</p>
+  </div>
+  <details><summary>Was the first hit already too easy to find?</summary><p>Only 17 of the 38 eligible groups ever had a complete miss under either method in the fixed comparison. Few misses limit how far the first-hit term can rise. In this comparison the limit was not binding: the single-score method missed every available hit in 497 draws, 3.2% of all 15,600, which caps the possible first-hit gain at about 0.032 hits per shortlist, well above the observed 0.0026.</p><p>For each of the 73 pairs, the lower-mean method’s share of all draws with an available but missed hit bounds the possible increase in first successes. In 56 pairs, hits beyond the first accounted for at least 90% of the gain. That ceiling alone forced this result in only 9 of the 56. Other effects of prevalence can still matter. The share can exceed 100% if first successes fall.</p></details>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 2</b>What changes with the archive?</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Archive</th><th class="n">Pairs with gap ≥ 0.10</th><th class="n">Lower risk</th><th class="n">Higher risk</th><th class="n">≥ 90% from extra hits</th></tr></thead>
+      <tbody>
+        <tr><th>Anthropic</th><td class="n">79</td><td class="n">46</td><td class="n">33</td><td class="n">68</td></tr>
+        <tr><th>Overath</th><td class="n">75</td><td class="n">52</td><td class="n">23</td><td class="n">72</td></tr>
+        <tr><th>BenchBench VHH</th><td class="n">74</td><td class="n">65</td><td class="n">9</td><td class="n">20</td></tr>
+      </tbody>
+      <tfoot><tr><th>Combined</th><td class="n">73</td><td class="n">60</td><td class="n">13</td><td class="n">56</td></tr></tfoot>
+    </table></div>
+    <p class="note">Each row starts from the same 105 pairs. A pair can qualify in more than one archive. The combined row recomputes the comparison over all groups.</p>
+  </div>
+  <div class="text">
+    <p>The archive changed the share of the gain that came from additional hits most. In BenchBench VHH, hits beyond the first made up at least 90% of the gain in only 20 of 74 pairs, against 68 of 79 for Anthropic and 72 of 75 for Overath.</p>
+    <h3>Weighting can flip the sign</h3>
+    <p>The choice of population can even change the direction of a comparison. Recall the fixed review example. Giving each eligible group equal weight put the risk change at <strong>−0.341 percentage points</strong>. Weighting each group by its number of tested records gave <strong>+0.080 points</strong>. Large groups get more influence in the second calculation. Neither estimate tells us how often a particular future target will succeed.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>−0.341</b><span>points: change in miss risk, each eligible group weighted equally</span></div>
+    <div class="stat"><b>+0.080</b><span>points: the same change, each group weighted by its number of tested records</span></div>
+  </div>
+</section>
+
+<!-- ================= 4. HIDDEN REVERSALS ================= -->
+<section class="chapter" id="misses">
+  <div class="text">
+    <div class="kicker">04 &nbsp;/&nbsp; Hidden reversals</div>
+    <h2>Which shortlists went from a hit to zero?</h2>
+    <p class="lede">The totals show 41 fewer complete misses, but they cannot show how many shortlists review rescued and how many it emptied.</p>
+    <p>Return to the fixed comparison and count draws directly. Of the 13,642 draws with an available hit, the single-score method missed all hits <strong>497</strong> times. Review did so <strong>456</strong> times. That is 41 fewer complete misses overall.</p>
+    <p>It is tempting to picture 41 empty shortlists that review rescued, with everything else unchanged. The group totals rule that out. In some groups, complete misses increased. At least 21 previously successful draws must have become empty.</p>
+  </div>
+  <figure class="card narrow" id="fig-transitions">
+    <div class="fig-title"><small>Figure 6 · interactive</small>The same 41 fewer misses fit anywhere from 21 to 456 newly empty shortlists</div>
+    <div class="hint">Move the slider to choose how many shortlists went from a hit to no hit under review.</div>
+    <label class="slider-label" for="lost">How many shortlists went from a hit to no hit?</label>
+    <div class="range"><span>21</span><input type="range" id="lost" min="21" max="456" step="1" value="21"><span>456</span></div>
+    <div id="flows" class="chart"></div>
+    <div class="legend"><span><i style="background:#7d8b8e"></i>missed by both methods</span><span><i style="background:var(--pass)"></i>rescued by review</span><span><i style="background:var(--goals)"></i>new complete miss under review</span></div>
+    <div class="scroll-x"><table class="matrix">
+      <caption>One possible pairing of the same 13,642 draws</caption>
+      <thead><tr><th>Single score ↓ &nbsp;·&nbsp; Review →</th><th class="n">Found a hit</th><th class="n">Missed all</th><th class="n">Total</th></tr></thead>
+      <tbody>
+        <tr><th>Found a hit</th><td class="n" id="stable">13,124</td><td class="n harm" id="loss">21</td><td class="n">13,145</td></tr>
+        <tr><th>Missed all</th><td class="n help" id="rescue">62</td><td class="n" id="still">435</td><td class="n">497</td></tr>
+      </tbody>
+      <tfoot><tr><th>Total</th><td class="n">13,186</td><td class="n">456</td><td class="n">13,642</td></tr></tfoot>
+    </table></div>
+    <figcaption><b>Figure 6</b> Move the slider to explore pairings compatible with the group totals. The counts show hypothetical transitions. The range describes missing information about overlap. It is separate from the sampling intervals in Figure 4.</figcaption>
+  </figure>
+  <div class="text">
+    <p>At one end, 62 draws were rescued and 21 lost all hits. At the other, 497 were rescued and 456 lost all. The net difference is identical. To see exactly who gained and who lost, we would need the two outcomes linked by draw. The group summaries used here retain only the margins.</p>
+  </div>
+  <details><summary>How do we get the bounds?</summary><p>In a group with <i>m</i> eligible draws, let <i>a</i> and <i>b</i> be the numbers of complete misses before and after review. At least max(0, <i>b</i> − <i>a</i>) misses must be new. At most min(<i>b</i>, <i>m</i> − <i>a</i>) can be new. Summing these bounds over groups gives 21 to 456. The pooled change is −41 / 13,642, or −0.301 percentage points. Here each draw has equal weight. Figure 4 gives each eligible group equal weight.</p></details>
+</section>
+
+<!-- ================= TAKEAWAY ================= -->
+<section class="chapter" id="keep">
+  <div class="text">
+    <div class="kicker">Takeaway</div>
+    <h2>What should a benchmark keep?</h2>
+    <p><a href="https://assets.claude.com/30bf50e22a01388bb29bf077ee3f244531594b7a.pdf#page=13">Anthropic’s report</a> examined how well scores ranked positives within targets. <a href="https://www.benchling.com/blog/can-ai-design-nanobodies">BenchBench</a> showed that the highest binding rate and the broadest target coverage belonged to different methods. We asked a related question within a target, across repeated shortlists with a fixed number of places.</p>
+    <p>For a team seeking several leads, additional hits can be valuable. For a team trying to get its first lead, an empty shortlist has a distinct cost. In these records the mean gain gave a much clearer signal than the change in complete misses. The two measures usually moved together. The average alone could not tell us how much progress came from a first hit.</p>
+  </div>
+  <div class="callout"><span class="tag">What to keep</span>Keep a draw identifier, the number of available hits and each method’s hit count on that draw. Then report the mean, the chance of missing every available hit, and the number of shortlists that changed from success to failure or back again.</div>
+</section>
+
+<!-- ================= METHODS ================= -->
+<section class="chapter methods" id="methods">
+  <div class="text">
+    <div class="kicker">Methods &amp; data</div>
+    <h2>How to read this analysis</h2>
+    <p><b>Scope.</b> This is a secondary analysis of previously inspected, aggregate replay results. The original archives contain designs selected for testing under different protocols. Only records with an observed outcome enter our starting roster. Unmeasured designs are excluded. The estimates describe these cohorts and do not measure the effect of a new method or a prospective lab campaign.</p>
+    <p><b>Coverage.</b> The roster held 7,669 records, with 1,315 from Anthropic, 3,669 from Overath and 2,685 from BenchBench. Common score coverage left 7,422 records after excluding 247 Overath entries. Requiring at least 50 records per group removed another 126 records across sources, leaving the 7,296 in Table 1. The <a href="https://zenodo.org/records/15722219">Overath study</a> reports 3,766 designs in its title, and its released file has 3,676 rows. Our historical roster already covered a subset before we required common scores.</p>
+    <p><b>Score panel.</b> The archived summaries used ESMFold2-Fast, ESMFold2-Full, Boltz-2, Protenix-v2 and Mol-1. The first four used the recorded minimum directional ipSAE. Mol-1 used its archived ipSAE field. Scores were single-run values. The replay used the released Anthropic seed 0 for the first four and local seed 101 for the corresponding Overath and VHH results. It used arithmetic means for score pairs and a fixed order based on a hash of each identifier for ties. Differences in model runs and score conventions remain possible.</p>
+    <p><b>Sampling.</b> Each group contributed 400 draws, sampled without replacement within each draw. Mean counts weight groups equally. For conditional risk we divide each group’s misses by its eligible draws before averaging. A change of one percentage point means a change from, for example, 3% to 4%. All differences use unrounded values.</p>
+    <p><b>Uncertainty.</b> For Figure 4 we resampled 33 normalized target names with replacement 50,000 times, carrying all the associated groups and both methods together. We report the 2.5th and 97.5th percentiles and, separately, the 95th percentile for the upper limit. Identical normalized names can refer to different constructs. For the 105-pair sensitivity check we used 10,000 resamples and the 95th percentile of the absolute deviation from each observed difference, separately per pair and endpoint. These are exploratory checks on shared data.</p>
+    <p class="downloads"><a href="counts.csv" download>The 16 chart settings of Figure 5 (CSV)</a><a href="summary.json" download>Fixed comparison and checks (JSON)</a></p>
+    <p class="note" style="font:13px var(--sans);color:var(--muted)">The downloads contain aggregate counts and estimates used in this article. They exclude individual designs and paired draw histories.</p>
+    <a class="top" href="#top">↑ Back to the top</a>
+  </div>
+</section>
+
+</article>
+</main>
+<div class="tt" id="tt" role="tooltip"></div>
+</body>
+</html>

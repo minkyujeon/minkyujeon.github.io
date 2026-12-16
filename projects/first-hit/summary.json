@@ -1,0 +1,155 @@
+{
+  "scope": {
+    "records": 7296,
+    "positives": 892,
+    "groups": 39,
+    "names": 33,
+    "draws": 15600,
+    "eligible_draws": 13642,
+    "risk_groups": 38,
+    "source_groups_per_name": {
+      "1": 29,
+      "2": 2,
+      "3": 2
+    }
+  },
+  "mean_before_after": [
+    4.93461538,
+    5.08980769
+  ],
+  "risk_before_after_pp": [
+    3.71923247,
+    3.37823156
+  ],
+  "mean": {
+    "metric": "change per 20",
+    "estimate": 0.15519231,
+    "interval95": [
+      0.02978449,
+      0.28121706
+    ],
+    "lower95": 0.04844595,
+    "upper95": 0.26019792
+  },
+  "risk": {
+    "metric": "change in complete misses, percentage points",
+    "estimate": -0.34100091,
+    "interval95": [
+      -1.10766265,
+      0.14220918
+    ],
+    "lower95": -0.96354076,
+    "upper95": 0.09236989
+  },
+  "margins": {
+    "miss_counts": [
+      497,
+      456
+    ],
+    "new_misses_min_max": [
+      21,
+      456
+    ],
+    "rescues_min_max": [
+      62,
+      497
+    ],
+    "pooled_change_pp": -0.30054244
+  },
+  "mean_decomposition": {
+    "first_success": 0.00262821,
+    "additional_successes": 0.1525641
+  },
+  "methods_in_order": [
+    "Single score",
+    "Review"
+  ],
+  "differences": "Review minus single score. Risk units are percentage points. Bounds are on counts of eligible draws.",
+  "by_archive_and_combined": {
+    "combined": {
+      "groups": 39,
+      "eligible_groups": 38,
+      "risk_observed_in_either": 17,
+      "gain": 0.155192,
+      "first": 0.002628,
+      "extra": 0.152564,
+      "risk_pp": -0.341001,
+      "weighted_risk_pp": 0.079986,
+      "new_misses_bounds": [
+        21,
+        456
+      ]
+    },
+    "Anthropic": {
+      "groups": 14,
+      "eligible_groups": 13,
+      "risk_observed_in_either": 4,
+      "gain": 0.293571,
+      "first": 0.000893,
+      "extra": 0.292679,
+      "risk_pp": -0.09688,
+      "weighted_risk_pp": -0.158089,
+      "new_misses_bounds": [
+        1,
+        154
+      ]
+    },
+    "Overath": {
+      "groups": 9,
+      "eligible_groups": 9,
+      "risk_observed_in_either": 5,
+      "gain": 0.076111,
+      "first": 0.008333,
+      "extra": 0.067778,
+      "risk_pp": -1.156441,
+      "weighted_risk_pp": 0.293866,
+      "new_misses_bounds": [
+        6,
+        24
+      ]
+    },
+    "VHH": {
+      "groups": 16,
+      "eligible_groups": 16,
+      "risk_observed_in_either": 8,
+      "gain": 0.078594,
+      "first": 0.000937,
+      "extra": 0.077656,
+      "risk_pp": -0.080664,
+      "weighted_risk_pp": -0.078994,
+      "new_misses_bounds": [
+        14,
+        278
+      ]
+    }
+  },
+  "sensitivity_checks": {
+    "pairs": 105,
+    "eligible": 73,
+    "extra90": 56,
+    "mechanical90": 9,
+    "adverse": 13,
+    "adverse_at_least_pp": {
+      "0.1": 12,
+      "0.25": 11,
+      "0.5": 10,
+      "1.0": 6
+    },
+    "omit_name": {
+      "remaining_adverse_both_signs": 8,
+      "risk_direction_changes_among73": 9,
+      "mean_direction_changes_among73": 0
+    },
+    "omit_archive": {
+      "remaining_adverse_both_signs": 4,
+      "risk_direction_changes_among73": 12,
+      "mean_direction_changes_among73": 6
+    },
+    "mean_all105_halfwidth": 0.71431,
+    "risk_pp_all105_halfwidth": 10.24491,
+    "adverse_clear_pointwise": 0,
+    "adverse_clear_both_simultaneous": 0,
+    "risk_direction_clear_all105_band_among73": 8,
+    "mean_direction_clear_all105_band_among73": 18
+  }
+}

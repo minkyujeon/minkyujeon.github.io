@@ -1,0 +1,81 @@
+target,rank,AF2_binder_pLDDT,AF2_iPAE_A,AF2_RMSD_A,RMSD_definition,AF2_context,condition_label
+egfr,1,93.84152442216873,10.8876873254776,0.3367489929413359,target-frame pose,human final panel,Acid n/a  /  Mouse yes
+egfr,2,92.33154729008675,11.442861407995224,0.4155943264038336,target-frame pose,human final panel,Acid yes  /  Mouse yes
+egfr,3,87.51358240842819,8.317816346883774,2.795074981193526,target-frame pose,human final panel,Acid no  /  Mouse yes
+egfr,4,87.14133501052856,8.457874417304993,2.7770833136668838,target-frame pose,human final panel,Acid no  /  Mouse yes
+egfr,5,90.58424532413483,9.849464923143387,0.9700999750806633,target-frame pose,human final panel,Acid n/a  /  Mouse yes
+egfr,6,89.21558186411858,10.484215795993805,0.9379555061013677,target-frame pose,human final panel,Acid no  /  Mouse no
+egfr,7,92.07200407981873,10.713174372911453,0.2362255461691943,target-frame pose,human final panel,Acid n/a  /  Mouse no
+egfr,8,89.90684002637863,10.006220132112503,1.1850261903413273,target-frame pose,human final panel,Acid no  /  Mouse no
+egfr,9,90.21115154027939,10.097907960414886,0.9716351958020623,target-frame pose,human final panel,Acid n/a  /  Mouse no
+egfr,10,92.45304688811302,11.340375363826752,0.7101180732514693,target-frame pose,human final panel,Acid yes  /  Mouse yes
+egfr,11,89.31636661291122,7.7608785927295685,0.28419287574610913,target-frame pose,human final panel,Acid n/a  /  Mouse yes
+egfr,12,88.52152898907661,8.133646160364151,0.33055935144339105,target-frame pose,human final panel,Acid yes  /  Mouse yes
+egfr,13,84.48121398687363,9.415582299232483,0.5427754274092187,target-frame pose,human final panel,Acid n/a  /  Mouse no
+egfr,14,84.65983718633652,9.32216590642929,0.6432413305559566,target-frame pose,human final panel,Acid no  /  Mouse no
+egfr,15,87.74140849709511,8.57964813709259,0.34790499592670654,target-frame pose,human final panel,Acid no  /  Mouse yes
+egfr,16,87.67256140708923,8.607531517744064,0.30935818488645983,target-frame pose,human final panel,Acid no  /  Mouse yes
+tnf,1,90.218,7.21,0.296,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,2,90.893,6.665,0.317,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,3,91.317,6.363,0.262,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,4,92.033,6.087,0.226,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,5,92.299,7.209,0.796,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,6,91.339,6.499,0.243,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/6
+tnf,7,88.919,7.526,0.934,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 3/4
+tnf,8,89.537,7.355,0.508,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 2/4
+tnf,9,91.908,6.895,0.785,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 2/4
+tnf,10,90.197,6.498,0.477,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 2/4
+tnf,11,91.377,7.462,0.712,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 0/4
+tnf,12,91.704,6.184,0.279,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,13,91.986,6.005,0.268,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 4/4
+tnf,14,93.238,5.688,0.817,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 3/4
+tnf,15,89.999,7.217,0.651,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 2/4
+tnf,16,89.674,7.336,0.463,target-frame pose,"human final panel, seed 0",pH 4/4  /  Mouse 2/4
+glp1r,1,96.0839256644249,4.411114362793473,0.28399140955706514,binder-aligned scRMSD,extracellular crop,Full receptor 6/8
+glp1r,2,95.38152813911438,4.8678073493093255,0.20876977099893312,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,3,96.32950852314632,5.271208746507764,0.2890801074719676,binder-aligned scRMSD,extracellular crop,Full receptor 6/8
+glp1r,4,95.25379380013081,4.598070542457256,0.5542753245770085,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,5,96.3569843173027,4.43794461235404,0.2500509988239596,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,6,95.47004359109062,4.745013617044919,0.28863863602813894,binder-aligned scRMSD,extracellular crop,Full receptor 6/8
+glp1r,7,95.71649009982744,5.213180222466589,0.2353178912446311,binder-aligned scRMSD,extracellular crop,Full receptor 7/8
+glp1r,8,96.59969225525856,4.598036625320713,0.3120516392542707,binder-aligned scRMSD,extracellular crop,Full receptor 7/8
+glp1r,9,95.95647820151679,4.727557941740102,0.21167730840975374,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,10,94.4884112068251,5.178281772288622,0.3729189599861485,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,11,94.92417875822488,4.527417482919508,0.33073881021492524,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,12,95.91386896722457,5.000025294651003,0.367825652038453,binder-aligned scRMSD,extracellular crop,Full receptor 4/8
+glp1r,13,94.77717211080152,5.222287053680697,0.2735167071487692,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,14,94.95283332135942,4.896526771745196,0.381957941191669,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+glp1r,15,95.01769310337002,4.811843512735124,0.21696459280953997,binder-aligned scRMSD,extracellular crop,Full receptor 5/8
+glp1r,16,95.47845640424954,5.233374587009519,0.3518670687794621,binder-aligned scRMSD,extracellular crop,Full receptor 8/8
+tfr1,1,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,2,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,3,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,4,94.57956228339881,4.900539892060986,0.26476690898067645,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 4/4
+tfr1,5,95.71355263824049,5.054838302708765,0.2750293743018221,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 4/4
+tfr1,6,93.64637514235268,5.792451747087827,0.21805807227888946,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 4/4
+tfr1,7,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,8,95.14911527434985,5.886167530313007,,unavailable,"redesign, site iPAE",pH 2/2  /  Mouse 0/4
+tfr1,9,95.73763986428578,6.286274575855997,,unavailable,"redesign, site iPAE",pH 2/2  /  Mouse 0/4
+tfr1,10,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 2/4
+tfr1,11,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,12,94.06925003293534,5.795647155836749,0.23205775765219475,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 3/4
+tfr1,13,93.25092308661517,6.058359029248096,0.36539041143891204,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 4/4
+tfr1,14,,,,unavailable,no exact-sequence AF2,pH 2/2  /  Mouse 4/4
+tfr1,15,94.06119377716728,5.272170319624054,0.21817864841116988,binder-aligned scRMSD,campaign crop,pH 0/2  /  Mouse 4/4
+tfr1,16,93.10558568472149,6.520342783493003,0.33460283681695524,binder-aligned scRMSD,campaign crop,pH 2/2  /  Mouse 4/4
+pmhc,1,96.7913848722083,5.672288775432091,0.2529858544580428,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,2,95.37436708075101,5.567495498302408,0.2087235810305722,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,3,94.83794222275415,6.482482257330538,0.25596759181185036,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,4,94.69088618069479,6.214162632850632,0.34229143360159964,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,5,94.88160394959979,5.866477016417775,0.1646925486724676,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,6,92.47685771592906,6.684292539178083,0.31029937913743316,binder-aligned scRMSD,mutant peptide complex,Mutant preference 1/2
+pmhc,7,92.61529303732372,6.771483271109266,0.2774755639249339,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,8,90.81107165132251,6.9294563224123396,0.309705665767285,binder-aligned scRMSD,mutant peptide complex,Mutant preference 1/2
+pmhc,9,94.88767438860081,5.821781444432798,0.211029896524967,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,10,94.43661934799619,5.873445262454082,0.3448330939202176,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,11,93.21080708142483,6.371632092785221,0.21529045274989447,binder-aligned scRMSD,mutant peptide complex,Mutant preference 2/2
+pmhc,12,95.1606692727079,6.426766000249618,0.31635095992843765,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,13,95.34748174250126,6.537959410015416,0.24950757855511216,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,14,94.18794300458202,6.415501770363551,0.2133793670895407,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,15,93.01696582274003,6.196008257644081,0.22620034366882313,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2
+pmhc,16,93.04442552269482,6.087079078320393,0.18217625046479594,binder-aligned scRMSD,mutant peptide complex,Mutant preference 0/2

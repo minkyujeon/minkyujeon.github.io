@@ -41,6 +41,19 @@
     footer { border-top:1px solid var(--line); padding:24px 0; color:var(--muted); background:#fff; font-size:14px; }
     @media (max-width:960px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:640px) { .wrap { width:min(100% - 28px,1180px); } header { padding:36px 0 28px; } .grid { grid-template-columns:1fr; } .category + .category { margin-top:38px; padding-top:34px; } }
+    .assay-note { display:grid; grid-template-columns:1.3fr 1fr; gap:26px; align-items:center; padding:clamp(20px,3vw,36px); border:1px solid var(--line); background:white; border-radius:8px; text-decoration:none; }
+    .assay-note:hover { border-color:var(--teal); }
+    .assay-note + .assay-note { margin-top:18px; }
+    .assay-note h3 { margin:9px 0 6px; font-size:clamp(24px,3vw,32px); line-height:1.14; }
+    .assay-note p { font-size:18px; color:var(--muted); margin:0 0 9px; }
+    .read-note { color:var(--teal); font-weight:600; }
+    .assay-thumb { display:grid; grid-template-columns:auto auto; padding:26px 20px; background:#f4f6f3; color:#096c65; font:14px/1.5 system-ui,sans-serif; }
+    .assay-thumb :nth-child(1),.assay-thumb :nth-child(4) { color:#a54120; }
+    .assay-thumb :nth-child(2),.assay-thumb :nth-child(5) { text-align:right; }
+    .assay-thumb div { grid-column:1/-1; height:22px; margin:10px 0; background:linear-gradient(to right,#a54120 1.7%,#096c65 1.7%); }
+    .assay-thumb small { grid-column:1/-1; margin-top:4px; font-size:13px; color:#495852; }
+    .assay-thumb b { font:580 30px/1.3 Newsreader,Georgia,serif; }
+    @media(max-width:760px){ .assay-note { grid-template-columns:1fr; gap:12px; } }
   </style>
   <link rel="stylesheet" href="/assets/css/site-shell.css">
   <script defer src="/assets/js/site-shell.js"></script>
@@ -54,6 +67,58 @@
     </div>
   </header>
   <main class="wrap">
+    <section class="category" aria-labelledby="assays">
+      <div class="category-head">
+        <div><p class="eyebrow">Scientific evaluation</p><h2 id="assays">Protein assay benchmarks</h2></div>
+      </div>
+      <a class="assay-note" href="first-hit/">
+        <div>
+          <span class="eyebrow">Research note &nbsp; · &nbsp; 15 December 2026</span>
+          <h3>Do more hits mean fewer empty shortlists?</h3>
+          <p>Across 7,296 assay records, we separate the first hit from additional hits and ask which shortlists lost every positive.</p>
+          <span class="read-note">Read the analysis →</span>
+        </div>
+        <div class="assay-thumb" aria-hidden="true">
+          <span>First hit</span><span>Additional hits</span>
+          <div></div>
+          <b>1.7%</b><b>98.3%</b>
+          <small>Share of the mean gain in one comparison</small>
+        </div>
+      </a>
+    </section>
+    <section class="category" aria-labelledby="structure">
+      <div class="category-head">
+        <div><p class="eyebrow">Scientific evaluation</p><h2 id="structure">Protein design</h2></div>
+      </div>
+      <a class="assay-note" href="trex-competition/">
+        <div>
+          <span class="eyebrow">Field notes &nbsp; · &nbsp; December 2026</span>
+          <h3>Anthropic × Adaptyv Competition: Where our binder designs came from</h3>
+          <p>We designed binders for all five Track 1 challenges with T-REX and trace which jobs, tools and checks produced the 199 binders we submitted.</p>
+          <span class="read-note">Read the field notes →</span>
+        </div>
+        <div class="assay-thumb" aria-hidden="true">
+          <span>Other origin</span><span>LLM-proposed job</span>
+          <div style="background:linear-gradient(to right,#a54120 4.5%,#096c65 4.5%)"></div>
+          <b>9</b><b>190</b>
+          <small>Starting backbone of the 199 submitted binders</small>
+        </div>
+      </a>
+      <a class="assay-note" href="reward-transfer/">
+        <div>
+          <span class="eyebrow">Research note &nbsp; · &nbsp; 15 December 2026</span>
+          <h3>Do protein design gains transfer across models?</h3>
+          <p>Only five of 15 gains held up when we scored the same designs again. We trace what survives rescoring, a change of model and comparison with lab data.</p>
+          <span class="read-note">Explore the results →</span>
+        </div>
+        <div class="assay-thumb" aria-hidden="true">
+          <span>Reversed</span><span>Held up</span>
+          <div style="background:linear-gradient(to right,#ac4325 66.66%,#006f67 66.66%)"></div>
+          <b>10</b><b>5</b>
+          <span style="grid-column:1/-1">15 logged gains · BindCraft 2</span>
+        </div>
+      </a>
+    </section>
     <section class="category" aria-labelledby="ordering">
       <div class="category-head">
         <div><p class="eyebrow">Learned token ordering</p><h2 id="ordering">Visual autoregressive generation</h2></div>

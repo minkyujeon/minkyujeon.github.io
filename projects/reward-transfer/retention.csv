@@ -1,0 +1,9 @@
+cohort,block,metric,margin,event,control,paths,withheld,original_events,removed_events,remaining_events,random_removed_mean,random_removed_q025,random_removed_q975
+TrkA_archive,20261120,self_rmsd,0.5,loss_prevented,count,99,29,23,15,8,6.737373737373737,3,11
+TrkA_archive,20261120,self_rmsd,0.5,gain_forgone,count,99,29,41,4,37,12.010101010101009,8,16
+TrkA_archive,20271120,self_rmsd,0.5,loss_prevented,count,99,22,16,8,8,3.555555555555556,1,7
+TrkA_archive,20271120,self_rmsd,0.5,gain_forgone,count,99,22,41,5,36,9.111111111111112,5,13
+BBF14_pilot,1,self_rmsd,0.5,loss_prevented,count,3,1,0,0,0,0.0,0,0
+BBF14_pilot,1,self_rmsd,0.5,gain_forgone,count,3,1,1,1,0,0.3333333333333333,0,1
+BBF14_pilot,2,self_rmsd,0.5,loss_prevented,count,5,1,0,0,0,0.0,0,0
+BBF14_pilot,2,self_rmsd,0.5,gain_forgone,count,5,1,3,1,2,0.6000000000000001,0,1

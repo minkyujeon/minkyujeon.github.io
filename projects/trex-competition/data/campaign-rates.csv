@@ -1,0 +1,28 @@
+target,comparison,planner,su_only,goals,all_modes
+egfr,All campaigns,Opus,,,0
+egfr,All campaigns,Sonnet,,,0
+egfr,All campaigns,Qwen,,,0
+tnf,Common-budget runs,Opus,0.1263,0.0421,
+tnf,Common-budget runs,Sonnet,0.1262,0.1263,
+tnf,Common-budget runs,Qwen,0.0210,0.0420,
+glp1r,First beam cohort,Opus,7.33,5.47,
+glp1r,First beam cohort,Sonnet,4.51,6.86,
+glp1r,First beam cohort,Qwen,4.59,4.50,
+glp1r,Second beam cohort,Opus,4.11,6.39,
+glp1r,Second beam cohort,Sonnet,5.20,6.04,
+glp1r,Second beam cohort,Qwen,4.58,3.95,
+glp1r,With RFD4-Proteina,Opus,15.89,10.49,
+glp1r,With RFD4-Proteina,Sonnet,17.36,17.02,
+glp1r,With RFD4-Proteina,Qwen,2.62,13.65,
+tfr1,Original generator menu,Opus,.39,.36,
+tfr1,Original generator menu,Sonnet,.45,.32,
+tfr1,Original generator menu,Qwen,.22,.29,
+tfr1,With RFD4-Proteina,Opus,1.55,1.58,
+tfr1,With RFD4-Proteina,Sonnet,2.60,1.75,
+tfr1,With RFD4-Proteina,Qwen,2.68,1.07,
+pmhc,Run 0,Opus,2.030,1.664,
+pmhc,Run 0,Sonnet,1.705,1.896,
+pmhc,Run 0,Qwen,1.919,.085,
+pmhc,Run 1,Opus,3.480,2.968,
+pmhc,Run 1,Sonnet,3.453,.760,
+pmhc,Run 1,Qwen,.422,3.237,

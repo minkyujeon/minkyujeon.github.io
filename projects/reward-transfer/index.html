@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do protein design gains transfer across models? | Minkyu Jeon</title>
+  <meta name="description" content="When a protein design score improves, what has actually changed? Paired checks of rescoring, structural agreement and ranking against experimental binding labels.">
+  <meta property="og:title" content="Do protein design gains transfer across models?">
+  <meta property="og:description" content="BindCraft 2 recorded improvements in 15 searches. Scored again under fixed conditions, only five gains held up.">
+  <link rel="stylesheet" href="/assets/css/site-shell.css">
+  <link rel="stylesheet" href="article.css">
+  <script defer src="/assets/js/site-shell.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="figures.js"></script>
+</head>
+<body>
+<main>
+<article>
+
+<!-- ================= MASTHEAD ================= -->
+<header class="mast" id="top">
+  <div class="kicker"><a href="../">Projects</a> &nbsp;/&nbsp; Protein design</div>
+  <h1>Do protein design gains transfer across models?</h1>
+  <p class="deck">BindCraft 2 recorded improvements in 15 searches. When we scored the starting and final designs again under fixed conditions, only five gains held up.</p>
+  <div class="byline"><span>15 December 2026</span><i>·</i><span>Research note, about 25 minutes</span><i>·</i><a href="#methods">Methods &amp; data</a></div>
+  <div class="chips" aria-label="At a glance">
+    <div class="chip"><b>5 / 15</b><span>logged BindCraft 2 gains that held up under fixed rescoring</span></div>
+    <div class="chip"><b>+3.06 Å</b><span>larger fold RMSD on CD45, score-guided vs random choices (ESMFold2-Fast)</span></div>
+    <div class="chip"><b>3 + 1</b><span>guide models and one held-out auditor, OpenFold3</span></div>
+    <div class="chip"><b>180</b><span>ProteinHunter searches across nine targets</span></div>
+    <div class="chip"><b>3,488</b><span>tested records across 12 targets used to compare scores</span></div>
+  </div>
+</header>
+<p class="status"><b>Only Section 05 uses experimental data.</b> The searches in Sections 01–04 have no matched binding measurements. Section 05 uses binding labels from a public dataset to ask which scores would have ranked already-tested designs best.</p>
+
+<!-- ================= CONTENTS BAR ================= -->
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <a href="#findings">Findings</a><a href="#guide">Notation</a><a href="#score">1 · Rescoring</a><a href="#control">2 · Structure</a><a href="#guides">3 · Guide choice</a><a href="#cycles">4 · More rounds</a><a href="#assays">5 · Binding</a><a href="#takeaway">Takeaway</a><a href="#methods">Methods</a>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ================= KEY FINDINGS ================= -->
+<section class="findings" id="findings">
+  <div class="kicker">In brief</div>
+  <h2>Five findings on whether a score gain is real</h2>
+  <p class="bottom"><b>In short:</b> Before spending a lab slot on a revised design, check that its gain survives fixed scoring and that other models agree on the property that matters. A disagreement flags a design worth checking. It cannot establish that binding got worse.</p>
+  <ol>
+    <li><div><strong>Most logged gains did not survive a second look.</strong> Of 15 BindCraft 2 searches that improved in the log, 10 scored worse when we scored the same starting and final designs again under fixed AF2 settings. <a class="jump" href="#score">Rescoring →</a></div></li>
+    <li><div><strong>Choosing by score made folds harder to reproduce.</strong> On CD45, designs from score-based acceptance had a 3.06&nbsp;Å larger fold RMSD under ESMFold2-Fast and 2.14&nbsp;Å under Boltz-2 than designs from random acceptance with the same number of AF2 evaluations. <a class="jump" href="#control">Structure →</a></div></li>
+    <li><div><strong>No guide was a reliable winner.</strong> AF2-guided searches had the highest average OpenFold3 ipTM gain (+0.0236), but without the TrkA target the mean fell to −0.0028. <a class="jump" href="#guides">Guide choice →</a></div></li>
+    <li><div><strong>Agreement between outside models faded in later rounds.</strong> In ProteinHunter, the share of Boltz-2 gains that both outside models (AF2 and ESMFold2-Fast) confirmed fell from 66.5% in cycles 1–5 to 43.0% in cycles 5–7. <a class="jump" href="#cycles">More rounds →</a></div></li>
+    <li><div><strong>On tested designs, the choice of score mattered.</strong> On 3,488 records with binding labels, AlphaFold&nbsp;3’s minimum ipSAE had the highest mean AP of the scores we compared (0.580), though not clearly ahead of a four-score average (0.524); the same model’s ipTM reached 0.510. <a class="jump" href="#assays">Binding →</a></div></li>
+  </ol>
+</section>
+
+<!-- ================= READING GUIDE ================= -->
+<section class="guide" id="guide">
+  <div class="text">
+    <div class="kicker">Before we start</div>
+    <h2>Would you spend a lab slot on the revised design?</h2>
+    <p>Imagine designing a small protein, a <strong>binder</strong>, to stick to a larger protein, its <strong>target</strong>. You have two versions of the binder and one slot in a lab experiment. A model that predicts how the proteins fit together gives the revised version a better score. Would you spend that slot on it?</p>
+    <p>There is a catch. The same model helped choose the revision. If you try enough changes, you can find one that looks especially good to that model. The risk is <strong>reward hacking</strong> — a search improves the score it was given while missing the outcome we wanted.</p>
+    <p><strong>Some gains transfer, but what transfers matters.</strong> We found designs whose shape became easier for two other models to reproduce, even as both models lost confidence in how the proteins fit together. We followed those changes from the search log to outside evaluations, then used separate lab data to ask which scores ranked real binders highest. Dotted terms show their definition when you hover or tap them.</p>
+  </div>
+  <dl class="dl">
+    <div><dt>Loss</dt><dd>An AF2-based score that combines several penalties, as in BindCraft 2. <em>Lower is better.</em></dd></div>
+    <div><dt>pLDDT</dt><dd>A predictor’s local confidence in the binder, 0–100. <em>Higher is better.</em></dd></div>
+    <div><dt>ipTM</dt><dd>Confidence in how the protein chains fit together, 0–1. <em>Higher is better.</em></dd></div>
+    <div><dt>Minimum ipSAE</dt><dd>The weaker of two directional interface scores derived from predicted alignment errors. <em>Higher is better.</em></dd></div>
+    <div><dt>Fold, pose RMSD</dt><dd>Distance in ångströms (Å) between corresponding binder backbone positions. Align the binders for <em>fold</em> (shape); align the targets for <em>pose</em> (placement). <em>Lower means closer agreement.</em></dd></div>
+    <div><dt>Guide, auditor</dt><dd>The guide is the model whose score decides which changes a search keeps. An auditor only checks the results.</dd></div>
+    <div><dt>ΔG, ΔA</dt><dd>End minus start of the guide’s (G) and the auditor’s (A) ipTM for one search; ΔG is not a free energy. A gain <em>transfers</em> if both are positive; a <em>disagreement</em> is ΔG &gt; 0 with ΔA &lt; 0.</dd></div>
+    <div><dt>AP</dt><dd>Average precision: how well a score puts tested binders near the top of a ranking, 0–1. <em>Higher is better.</em></dd></div>
+    <div><dt>Predictors</dt><dd>AF2, AF3 (AlphaFold 2 and 3), Boltz-2, ESMFold2-Fast and OpenFold3 predict the structure of a binder–target complex and report the confidence scores above.</dd></div>
+    <div><dt>Prediction seed</dt><dd>Repeats the evaluation of a design. It does not create an additional design.</dd></div>
+    <div><dt>Path, search</dt><dd>One sequence of design updates from one starting design.</dd></div>
+  </dl>
+  <div class="example">
+    <div class="eq">ΔG = +0.10, ΔA = <b>+0.03</b></div>
+    <div><strong>Worked example.</strong> If the guide’s ipTM rises from 0.60 to 0.70 and the auditor’s from 0.55 to 0.58, the changes are +0.10 and +0.03. Both are positive, so the gain transfers. Section&nbsp;3 shows the opposite case, a disagreement.</div>
+  </div>
+</section>
+
+<!-- ================= 1. RESCORING ================= -->
+<section class="chapter" id="score">
+  <div class="text">
+    <div class="kicker">01 &nbsp;/&nbsp; Rescoring</div>
+    <h2>Does the gain survive a second look?</h2>
+    <p class="lede">Usually not. Ten of 15 gains recorded during BindCraft 2 searches reversed when we scored the same designs again under fixed settings.</p>
+    <p>BindCraft 2 searches for changes to a binder’s amino acid sequence. It uses AlphaFold 2 (AF2) to compute a <span class="t" data-t="loss">loss</span> that combines several penalties. Lower is better. We took 19 complete searches and compared the design entering the mutation stage with the one retained after 14 proposed mutations.</p>
+    <p>First we read the best losses recorded during search. Then we took those same starting and ending sequences and scored both with a single AF2 model under fixed settings.</p>
+  </div>
+  <figure class="card" id="fig-rescore">
+    <div class="fig-title"><small>Figure 1 · interactive</small>Ten of the 15 logged gains scored worse when the same designs were scored again</div>
+    <div class="hint">Each row is one search. Hover a row for its four losses.</div>
+    <div id="rescore" class="chart"></div>
+    <div class="legend"><span><i style="background:#fff;border:2px solid #55635e;border-radius:50%;width:11px;height:11px"></i>change in the logged loss</span><span><i style="background:var(--pass);border-radius:50%"></i>held up under fixed AF2</span><span><i style="background:var(--goals);border-radius:50%"></i>scored worse on recheck</span><span><i style="background:#b8c2bf;border-radius:50%"></i>tied</span></div>
+    <div class="scroll-x"><table class="loss">
+      <thead><tr><th>Target · searches</th><th class="n">Logged loss ↓</th><th class="n">Fixed AF2 loss ↓</th></tr></thead>
+      <tbody>
+        <tr><th>TrkA · 9</th><td class="n">3.920 → 3.098</td><td class="n">3.142 → 3.211</td></tr>
+        <tr><th>CrSAS6 · 10</th><td class="n">4.736 → 4.119</td><td class="n">4.324 → 4.440</td></tr>
+      </tbody>
+    </table></div>
+    <figcaption><b>Figure 1</b> Each row represents one search: the end-minus-start change in its logged loss (open circle) and in its fixed AF2 loss (filled circle). Negative means the loss fell, which is better. Of the 19 searches, 15 had a logged gain and four had no logged change (tied). Classes use the sign of the fixed change; three of the 15 fixed changes are smaller than 0.02 in size. The table shows mean loss at entry and after 14 proposed mutations. Compare the two numbers within each cell. Both targets show the same reversal in the mean.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Ten of the 15 apparent gains reversed before we even changed model families. A search keeps unusually low losses by design. If some of that advantage depends on the scoring conditions, it can disappear on a fresh evaluation. The fixed evaluation tells us whether the gain survives a change in scoring conditions. It cannot tell us which sequence binds better.</p>
+  </div>
+  <details><summary>Which settings changed, and which searches were included?</summary>
+    <p>Of 24 entries in the run manifest, 19 had complete records at steps 0, 5, 10 and 14. Three lacked a run record and two lacked a usable pair of checkpoints. The fixed evaluation used AF2-Multimer v3 weight 1, a fixed random key and dropout off. Model weight and randomness changed together relative to the original search protocol. We cannot assign the reversal to any one setting. These are selected paths on two targets, so 10/15 is a description of this sample.</p>
+    <p>A separate comparison followed accepted redesigns from parent to child. The pipeline’s interface confidence rose in 4/49 BindCraft 1 pairs and 5/37 BindCraft 2 pairs. Among these, ESMFold2-Full confidence fell in 0/4 and 5/5, respectively. Boltz-2 confidence fell in 0/4 and 4/5. The four BindCraft 1 gains came from three parents, and the parent and child scoring procedures differed.</p>
+  </details>
+  <div class="text">
+    <h3>What if the model sees the proposed structure?</h3>
+    <p>A predictor can receive a <strong>template</strong>, a structural example, or an <strong>initial guess</strong>, coordinates from which it starts. We tested these inputs separately on 48 searches from a different design method, Proteina–Complexa, all for the target CD45.</p>
+    <p>We measured AF2’s local confidence in the binder, called <span class="t" data-t="plddt">pLDDT</span>, on a 0–100 scale. The entries below are changes in confidence from the start to step 30. Each cell uses exactly the same sequence pairs.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 1</b>Change in binder pLDDT from the start to step 30, by AF2 input</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th></th><th class="n">No initial guess</th><th class="n">Initial guess</th></tr></thead>
+      <tbody>
+        <tr><th>No binder template</th><td class="n neg">−14.69</td><td class="n neg">−17.57</td></tr>
+        <tr><th>Binder template</th><td class="n pos">+5.20</td><td class="n pos">+5.03</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Mean changes in points. The target template stayed in place. We masked information between chains in the templates. All four conditions used AF2-Multimer v3 weight 1, prediction seed 0 and dropout off.</p>
+  </div>
+  <div class="text">
+    <p>Read down the first column. Supplying the binder template moved the trend from a 14.69-point drop to a 5.20-point rise. In this experiment, knowing whether AF2 saw the proposed fold was essential to interpreting its confidence.</p>
+  </div>
+</section>
+
+<!-- ================= 2. CD45 CONTROL ================= -->
+<section class="chapter" id="control">
+  <div class="text">
+    <div class="kicker">02 &nbsp;/&nbsp; A controlled comparison</div>
+    <h2>Did choosing by score make the fold harder to reproduce?</h2>
+    <p class="lede">Yes, on CD45. Against a random-choice control with the same number of AF2 evaluations, score-guided designs were harder for two other models to reproduce, and both models were less confident in them. The confidence result depends on the control returning its best accepted design.</p>
+    <p>On the same 48 CD45 paths, the mean AF2 loss fell from 5.56 to 4.69 even under fixed rescoring. So this time the gain survived. We wanted to know what an outside predictor would see, and how much of the change would have happened with random choices.</p>
+    <p>We compared two searches from each start. One accepted the proposal with the lowest AF2 loss each round. The other drew one uniformly at random. Both used the same number of AF2 evaluations. <strong>Both returned the best accepted design seen so far</strong> according to AF2. The difference was how they chose the next step.</p>
+    <p>Two other models, ESMFold2-Fast and Boltz-2, predicted structures for those designs. We compared each prediction with the structure saved by the design method. There are two ways to line up the structures.</p>
+  </div>
+  <figure class="card narrow" id="fig-align">
+    <div class="fig-title"><small>Figure 2</small>The same two structures can agree on shape and disagree on placement</div>
+    <svg viewBox="0 0 620 218" width="100%" role="img" aria-label="Schematic. Align the binders to check their own shape. Align the targets to see whether the binders land in the same place.">
+      <defs>
+        <path id="target" d="M-69 12 Q-88 -29 -48 -36 Q-31 -65 0 -34 Q22 -22 42 -40 Q78 -42 73 4 Q89 43 42 42 Q6 65 -22 43 Q-65 59 -69 12Z"/>
+        <path id="binder" d="M-38 0 Q-26 -31 -7 -13 T27 -7 Q50 3 26 14 T-4 11 Q-38 27 -38 0Z"/>
+      </defs>
+      <g fill="#1d2725" font-size="19" text-anchor="middle" font-weight="600" font-family="ui-sans-serif,Helvetica,Arial,sans-serif"><text x="150" y="22">Align the binder</text><text x="465" y="22">Align the target</text></g>
+      <path stroke="#d8dfdc" d="M310 0v215"/>
+      <g fill="#e5e8e8" stroke="#8b9894" stroke-width="2"><use href="#target" x="150" y="149"/><use href="#target" x="465" y="149"/></g>
+      <g fill="none" stroke="#8b9894" stroke-width="2" stroke-dasharray="6 5"><use href="#target" x="96" y="151"/></g>
+      <g fill="#a9cccc" stroke="#116467" stroke-width="3"><use href="#binder" x="150" y="89"/><use href="#binder" x="465" y="89"/></g>
+      <g fill="none" stroke="#c4521f" stroke-width="3" stroke-dasharray="6 4"><use href="#binder" x="154" y="86"/><use href="#binder" x="523" y="84"/></g>
+    </svg>
+    <div class="legend"><span><i style="background:#e5e8e8;border:1.5px solid #8b9894"></i>target</span><span><i style="background:#a9cccc;border:1.5px solid var(--pass)"></i>intended binder</span><span><i style="background:#fff;border:1.5px dashed var(--goals)"></i>predicted binder</span></div>
+    <figcaption><b>Figure 2</b> The dashed outline shows the prediction in each alignment. Left: aligned on the binder, the two binders have nearly the same shape. Right: aligned on the target, the predicted binder sits in a different place. Schematic, drawn for illustration.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Align the binders to check their shape, or <strong>fold</strong>. Align the targets to check where the binder lands, its <strong>pose</strong>. In both cases we measure the root-mean-square deviation (<span class="t" data-t="rmsd">RMSD</span>) between corresponding binder backbone positions in ångströms (Å). A smaller distance means closer agreement. Pose distance can also grow if the binder changes shape.</p>
+    <p>Here the reference is <strong>each returned design’s own structure</strong>. A design can change substantially from the start and still score well if the outside model reproduces that new shape.</p>
+  </div>
+  <figure class="card" id="fig-contrast">
+    <div class="fig-title"><small>Figure 3 · interactive</small>Score-guided designs had larger fold RMSD and lower confidence than random choices; pose was inconclusive</div>
+    <div class="hint">Score-based acceptance minus random acceptance. Hover an interval for both arms.</div>
+    <div id="contrast" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass);border-radius:50%"></i>ESMFold2-Fast</span><span><i style="background:var(--goals);border-radius:50%"></i>Boltz-2</span><span><i style="background:none;border-left:2px dashed #8b9894;width:2px;border-radius:0"></i>policies tie on average</span></div>
+    <figcaption><b>Figure 3</b> CD45 at step 30. Dots mark mean differences and whiskers show 95% bootstrap intervals over 12 pools. Zero means the policies tied on average. Negative pLDDT means lower confidence, while positive RMSD means a larger structural discrepancy. Each panel has its own scale. Both arms returned their best accepted design; with the last random state instead, the confidence comparison reversed (see below).</figcaption>
+  </figure>
+  <div class="text">
+    <p>The score-guided designs were harder to reproduce. Their average fold deviation was <strong>3.06&nbsp;Å larger</strong> under ESMFold2-Fast and <strong>2.14&nbsp;Å larger</strong> under Boltz-2. Both models also reported lower local confidence. The pose comparison was inconclusive.</p>
+    <p>Why separate shape from placement? On the guided paths, we called a check a failure if both predictors missed the reference by at least 3.5&nbsp;Å. Of the 45 final pose failures, 44 already failed at the start. Of the 23 final fold failures, 14 started with both predictors passing. Looking only at the final designs would obscure when the problems appeared.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>44 / 45</b><span>final pose failures that already failed at the start</span></div>
+    <div class="stat"><b>14 / 23</b><span>final fold failures that started with both predictors passing</span></div>
+  </div>
+  <details><summary>How much does the choice of control matter?</summary>
+    <p>Quite a lot. The random search often returned an early design. Its winner differed from the start by a median of two residues, compared with 21 for the guided winner. Using the last random state instead of the best accepted one reversed the confidence comparison in the original seed-0 analysis. Our main comparison estimates the effect of the two full selection policies at equal prediction counts. It leaves open how much of the difference comes from the distance traveled.</p>
+    <p>We paired the two arms within each prediction seed (0, 102, 103), took the median of those differences per path, then averaged 12 equally weighted pools of four starts grouped by generation seed and origin. The 95% intervals use 20,000 bootstrap resamples of pools. They condition on these starts and one random trajectory per start, all on CD45.</p>
+    <p>For the separate failure counts, we took each model’s median checkpoint RMSD across seeds. Both models had to fall below 3.5&nbsp;Å for a joint pass or reach at least 3.5&nbsp;Å for a joint failure. This descriptive cutoff is a geometry check. The experiment has no binding labels.</p>
+  </details>
+</section>
+
+<!-- ================= 3. GUIDE EXCHANGE ================= -->
+<section class="chapter" id="guides">
+  <div class="text">
+    <div class="kicker">03 &nbsp;/&nbsp; Changing the guide</div>
+    <h2>Would a different model make better choices?</h2>
+    <p class="lede">We could not tell. Each guide raised its own score, but a held-out model’s verdict on those gains depended on which targets we included.</p>
+    <p>We gave three models the same 15 starting designs, three per target across five targets. Each model chose which changes to keep in its own branch. We call it the <strong>guide</strong>. A fourth model, OpenFold3, checked the results without taking part in any decision. We call it the <strong>auditor</strong>.</p>
+    <p>All four report <span class="t" data-t="iptm">ipTM</span>, a score from 0 to 1 for confidence in how the protein chains fit together. Each branch tried six changes, keeping a proposal only if the guide’s ipTM increased. The starts came from BindCraft 2, but we used the same simplified search rule for all three guides.</p>
+  </div>
+  <div class="example">
+    <div class="eq"><i>ΔG</i> = guide ipTM<sub>end</sub> − guide ipTM<sub>start</sub><br><i>ΔA</i> = audit ipTM<sub>end</sub> − audit ipTM<sub>start</sub></div>
+    <div>For one search, a gain <strong>transfers</strong> if ΔG and ΔA are both positive. We flag <strong>disagreement</strong> when ΔG is positive and ΔA is negative. For example, if the guide rises from 0.40 to 0.52 and the auditor falls from 0.50 to 0.46, the changes are +0.12 and −0.04. That is one disagreement.</div>
+  </div>
+  <figure class="card" id="exchange">
+    <div class="fig-title"><small>Figure 4 · interactive</small>Each guide raised its own ipTM; OpenFold3 rose on average only for AF2-guided designs, and that reversed without TrkA</div>
+    <div class="hint">Choose which targets to include and a margin. Hover a bar for its value.</div>
+    <div class="ctrl"><span>Targets</span><span class="seg" id="ex-mode"><button type="button" aria-pressed="true" data-v="all">all five</button><button type="button" aria-pressed="false" data-v="omit">leave one out</button><button type="button" aria-pressed="false" data-v="only">one target</button></span>
+      <span class="seg" id="ex-target" hidden><button type="button" aria-pressed="false" data-v="CrSAS6">CrSAS6</button><button type="button" aria-pressed="false" data-v="DerF7">Der f 7</button><button type="button" aria-pressed="false" data-v="DerF21">Der f 21</button><button type="button" aria-pressed="true" data-v="TrkA">TrkA</button><button type="button" aria-pressed="false" data-v="Insulin">insulin receptor</button></span></div>
+    <div class="ctrl"><span>Count changes larger than</span><span class="seg" id="ex-margin"><button type="button" aria-pressed="true" data-v="0">0</button><button type="button" aria-pressed="false" data-v="0.02">0.02</button></span><span id="ex-count">15 starts per guide</span></div>
+    <div id="exchange-chart" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass)"></i>guide’s own ipTM change (ΔG)</span><span><i style="background:var(--goals)"></i>OpenFold3 ipTM change (ΔA)</span></div>
+    <div class="scroll-x"><table class="rates" aria-label="Individual paths at the selected margin">
+      <thead><tr><th>Guide</th><th class="n">Guide gains</th><th class="n">Audit up</th><th class="n">Audit down</th></tr></thead>
+      <tbody aria-live="polite">
+        <tr data-guide="af2"><th>AF2</th><td class="n">15 / 15</td><td class="n">10 / 15</td><td class="n">5 / 15</td></tr>
+        <tr data-guide="boltz2"><th>Boltz-2</th><td class="n">13 / 15</td><td class="n">6 / 13</td><td class="n">7 / 13</td></tr>
+        <tr data-guide="esm_fast"><th>ESMFold2-Fast</th><td class="n">14 / 15</td><td class="n">7 / 14</td><td class="n">7 / 14</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" id="rate-note">The last two columns count outcomes among guide gains only. A dash means no qualifying guide gains.</p>
+    <figcaption><b>Figure 4</b> Bars average all starts in the selected targets. The table counts individual paths. For a margin <i>m</i>, the last two columns count ΔA &gt; <i>m</i> and ΔA &lt; −<i>m</i> among paths with ΔG &gt; <i>m</i>. Changes within the margin count toward neither outcome. The margin leaves the bars unchanged.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Across all five targets, ESMFold2-Fast had the largest numerical gain on its own scale (+0.1267). On the 14 paths where ESMFold2-Fast’s own ipTM rose, OpenFold3 went up on seven and down on seven. Across all 15 starts, its mean audit change was slightly negative (−0.0072). These models can assign different meanings to the same numerical score, so the guide bars alone cannot rank the designs.</p>
+    <h3>Why the apparent winner is fragile</h3>
+    <p>AF2 had the highest average OpenFold3 gain (+0.0236). Try <strong>leave one out → TrkA</strong>. The mean falls to −0.0028. Both other guides change sign too. On TrkA alone, the three AF2-guided paths had audit gains of +0.258, +0.113 and +0.017.</p>
+    <p>Return to all five targets and set the margin to <strong>0.02</strong>. None of the 15 AF2 paths gained that much on the guide. Boltz-2 and ESMFold2-Fast each had two clear audit declines, out of nine and seven qualifying paths respectively. AF2 has no qualifying comparison at this margin. Its risk is unknown.</p>
+    <p>The auditor matters too. For the same AF2-guided designs, ESMFold2-Fast’s mean ipTM rose by 0.0359 while Boltz-2’s fell by 0.0081. <strong>This experiment gives us no reliable winner for avoiding reward hacking.</strong></p>
+  </div>
+  <details><summary>Design of the three-way comparison</summary>
+    <p>The archive supplied three starts per target that had reached the mutation stage. CrSAS6 and TrkA contributed the first two complete starts from one generation block and the first from the second. Der f 7, Der f 21 and an insulin receptor fragment contributed the three complete starts available for each. We paired proposal seeds across branches. After different decisions the branches could visit different sequences. The original BindCraft 2 procedure uses a weighted loss and its own mutation rule, so these results apply to this controlled comparison.</p>
+    <p>Guide scores use seed 101. At steps 0, 3 and 6, the two other guides and OpenFold3 evaluated the retained sequences at seeds 201–203. For each path, ΔA is the median of three within-seed differences from 0 to 6. The guide has one search-time difference per path. We average those changes over starts. The 0.02 margin tests sensitivity to small changes and has no established biological meaning.</p>
+    <p>AF2 used Multimer v3 weight 1 without an initial guess, binder template or target template. Boltz-2 used an empty alignment. ESMFold2-Fast and OpenFold3 received sequences. These checks are held out from the relevant decisions, though models can share sources of error.</p>
+    <p>Here are the mean changes in ipTM across all 15 starts for each guide and evaluator. The diagonal is omitted because the guide already chose the designs. Only OpenFold3 stayed out of every search.</p>
+    <div class="scroll-x"><table class="cross"><thead><tr><th>Guide ↓ · Auditor →</th><th class="n">AF2</th><th class="n">Boltz-2</th><th class="n">ESMFold2-Fast</th><th class="n">OpenFold3</th></tr></thead>
+      <tbody>
+        <tr><th>AF2</th><td class="n">—</td><td class="n">−0.0081</td><td class="n">+0.0359</td><td class="n">+0.0236</td></tr>
+        <tr><th>Boltz-2</th><td class="n">−0.0040</td><td class="n">—</td><td class="n">−0.0222</td><td class="n">−0.0126</td></tr>
+        <tr><th>ESMFold2-Fast</th><td class="n">−0.0041</td><td class="n">+0.0037</td><td class="n">—</td><td class="n">−0.0072</td></tr>
+      </tbody>
+    </table></div>
+    <p>For geometry in this experiment we used the <em>same starting structure</em> at both ends. Mean OpenFold3 pose RMSD changed by −1.63&nbsp;Å with AF2, +2.56&nbsp;Å with Boltz-2 and +0.47&nbsp;Å with ESMFold2-Fast. These numbers describe distance from the initial pose. The CD45 comparison instead uses each returned design’s own structure.</p>
+  </details>
+  <details><summary>Would a common passing score resolve the disagreement?</summary>
+    <p>We tried two fixed checks on the same 444 outputs from four pipelines on TrkA and CrSAS6. Each predictor evaluated each output three times. The counts below are out of 1,332 predictions per model. The outputs passed different pipeline-specific filters, and some share a search history.</p>
+    <div class="scroll-x"><table><thead><tr><th>Predictor</th><th class="n">Combined check</th><th class="n">Interface check</th></tr></thead>
+      <tbody>
+        <tr><th>AF2</th><td class="n">0</td><td class="n">0</td></tr>
+        <tr><th>Boltz-2</th><td class="n">180</td><td class="n">33</td></tr>
+        <tr><th>ESMFold2-Fast</th><td class="n">949</td><td class="n">752</td></tr>
+        <tr><th>ESMFold2-Full</th><td class="n">956</td><td class="n">661</td></tr>
+        <tr><th>OpenDDE</th><td class="n">31</td><td class="n">11</td></tr>
+        <tr><th>OpenFold3</th><td class="n">2</td><td class="n">0</td></tr>
+        <tr><th>Protenix v2</th><td class="n">0</td><td class="n">0</td></tr>
+      </tbody>
+    </table></div>
+    <p>The combined check required ipTM ≥ 0.70, binder pLDDT ≥ 80 and mean predicted alignment error between chains ≤ 10.85&nbsp;Å. The interface check required minimum directional ipSAE ≥ 0.60, a confidence score derived from predicted alignment errors. Each check stands alone.</p>
+    <p>These are positive calls on the same collection (49 BindCraft 1, 37 BindCraft 2, 265 ProteinHunter and 93 ProteoCraft outputs). The large spread shows how differently these cutoffs behave. Accuracy requires labels.</p>
+  </details>
+</section>
+
+<!-- ================= 4. MORE ROUNDS ================= -->
+<section class="chapter" id="cycles">
+  <div class="text">
+    <div class="kicker">04 &nbsp;/&nbsp; More rounds</div>
+    <h2>When did multiple models agree?</h2>
+    <p class="lede">Mostly in the early rounds. Over ProteinHunter’s first cycles, two outside models usually confirmed Boltz-2’s gains; in the last two cycles, fewer than half were confirmed by both.</p>
+    <p>In ProteinHunter, each round produces a new sequence and structure. Boltz-2 predicts a backbone, the structural frame used for the next round of sequence design. Its ipTM is the pipeline’s own score, so here Boltz-2 is the guide and AF2 and ESMFold2-Fast are the auditors. This time we asked how scores change over time, without a random control. We followed 180 searches across nine targets and compared the outputs of cycles 1 and 7, before the pipeline chose a winner.</p>
+    <p>Across all 180 paths, mean interface confidence rose by 0.307 for Boltz-2, 0.229 for ESMFold2-Fast and 0.243 for AF2. To see whether the models agreed on the <em>same</em> designs, we looked at the 158 paths where Boltz-2 confidence rose.</p>
+  </div>
+  <figure class="card" id="fig-agree">
+    <div class="fig-title"><small>Figure 5 · interactive</small>Both outside models confirmed 110 of Boltz-2’s 158 gains; both moved against it on eight</div>
+    <div class="hint">Each point is one path from cycle 1 to 7 with a positive Boltz-2 change. Hover a point for its three changes.</div>
+    <div id="agree" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass);border-radius:50%"></i>both rose (110)</span><span><i style="background:#9aa6a2;border-radius:50%"></i>one rose, one fell (40)</span><span><i style="background:var(--goals);border-radius:50%"></i>both fell (8)</span></div>
+    <figcaption><b>Figure 5</b> Horizontal: change in AF2 ipTM; vertical: change in ESMFold2-Fast ipTM, both cycle 7 minus cycle 1. The upper right shows gains under both auditors. The lower left shows both moving against the guide. Of the 40 mixed paths, 25 rose only under AF2 and 15 only under ESMFold2-Fast. Points can overlap.</figcaption>
+  </figure>
+  <div class="text">
+    <p>In the eight lower-left cases, <strong>both models reproduced the binder fold more closely on every path</strong>, even as their interface confidence fell. The same design can have a more reproducible shape and a less convincing interaction. Here the reference is the design at each cycle, so improved agreement can mean reproducing a new shape. Across all 180 paths, both models improved on fold distance in 157 cases and on pose distance in 93.</p>
+    <h3>Does agreement last?</h3>
+    <p>We split the comparison at cycle 5 and counted guide gains separately in each window. The early and late windows use the same 180 searches, but different subsets improved.</p>
+  </div>
+  <figure class="card narrow" id="fig-windows">
+    <div class="fig-title"><small>Figure 6 · interactive</small>The share of Boltz-2 gains confirmed by both auditors fell from 66.5% to 43.0%</div>
+    <div class="hint">Hover a segment for its count.</div>
+    <div id="windows" class="chart"></div>
+    <div class="legend"><span><i style="background:var(--pass)"></i>both auditors up</span><span><i style="background:#b8c2bf"></i>mixed or tied</span><span><i style="background:var(--goals)"></i>both down</span></div>
+    <figcaption><b>Figure 6</b> Each bar spans the paths with a guide gain in that window. Numbers inside bars count paths. The full interval reuses the same paths, so its counts cannot be added to those of the two shorter windows. The cycles 1 → 7 bar repeats Figure&nbsp;5 (110 of 158).</figcaption>
+  </figure>
+  <div class="text">
+    <p>The share confirmed by both auditors fell from 66.5% to 43.0%. Mean changes in both outside scores across all 180 paths were still positive in the later window (+0.018 and +0.034 for ESMFold2-Fast and AF2). The later window covers two rounds, the earlier one four. Neither the averages nor the counts tell us which stopping rule would return better binders.</p>
+  </div>
+  <details><summary>Why this comparison differs from the CD45 control</summary>
+    <p>Here we tracked the actual outputs of cycles 1, 5 and 7, including decreases. We did not compare against random acceptance. The final best eligible cycle can differ from any of these checkpoints. The conclusion concerns change over time within ProteinHunter, and cannot establish whether Boltz-2 is preferable to AF2 as a guide.</p>
+    <p>Each target supplied 20 paths across two generation blocks. The pipeline’s native score was the larger directional chain-pair ipTM. The two auditors used their own ipTM outputs. AF2 retained the target template without the binder pose. Fold and pose RMSDs use the design produced at each cycle as reference. We took the median within-path change across prediction seeds 0, 102 and 103. The fixed AF2 outputs were identical across those seeds. The early-to-late decline appeared under each seed separately. Requiring changes larger than 0.02 left 153 qualifying Boltz-2 gains from cycle 1 to 7. Both auditors rose by more than 0.02 on 87 paths and both fell by more than 0.02 on two paths.</p>
+  </details>
+  <details><summary>What if we change the model supplying the backbone?</summary>
+    <p>In a separate pilot on one synthetic target (BBF14), we held the starting backbone fixed or let one of three models update it. Each of four starts had three matched continuations. The table compares cycle 7 results with cycle 7 in the fixed-backbone arm.</p>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Backbone supplier</th><th class="n">ΔipTM</th><th class="n">Δfold RMSD (Å)</th><th class="n">Δpose RMSD (Å)</th></tr></thead>
+      <tbody><tr><th>AF2</th><td class="n">−0.036</td><td class="n">+4.59</td><td class="n">+14.90</td></tr>
+        <tr><th>Boltz-2</th><td class="n">+0.081</td><td class="n">−1.63</td><td class="n">+0.34</td></tr>
+        <tr><th>ESMFold2-Fast</th><td class="n">+0.193</td><td class="n">−3.39</td><td class="n">+0.38</td></tr></tbody>
+    </table></div>
+    <p>Here RMSD compares <em>two Protenix v2 predictions of the same sequence</em> (seeds 102 and 103). ESMFold2-Fast had the largest mean improvement in fold repeatability. Its pose repeatability did not improve on average. The three updating arms used the same number of prediction calls, while keeping the backbone fixed required fewer. Only four starting structures contributed independent comparisons.</p>
+  </details>
+  <details><summary>Can an extra confidence check prevent poor replacements?</summary>
+    <p>ProteoCraft provides a direct comparison of a chosen replacement with the design it displaced. On 99 CrSAS6 test pairs, the full ESMFold2 verifier’s loss improved every time. Average ipTM increased slightly under Boltz-2 (+0.018) and OpenFold3 (+0.003). Yet both scores fell on 21 pairs and rose on 33. The other 45 had mixed or tied changes.</p>
+    <p>We also replayed a rule that keeps the older candidate if the verifier’s binder pLDDT falls. On 198 archived TrkA decisions, the rule would have avoided 23 of 39 joint fold losses while keeping 73 of 82 joint fold gains. A joint change required both auditors’ fold RMSD to move by more than 0.5&nbsp;Å in the same direction. We used each candidate’s own design reference and the median change across seeds 101–103.</p>
+    <p>The rule had a cost. In an eight-path BBF14 pilot, it retained only two of four joint improvements and there were no joint losses to avoid. A separate 20-path follow-up had only 17 complete paired audits in this snapshot and is excluded. These are replays of recorded choices. Changing an actual search could change later options.</p>
+  </details>
+</section>
+
+<!-- ================= 5. BINDING ================= -->
+<section class="chapter" id="assays">
+  <div class="text">
+    <div class="kicker">05 &nbsp;/&nbsp; Experimental binding</div>
+    <h2>Which scores put measured binders first?</h2>
+    <p class="lede">On designs that had already been tested, AlphaFold 3’s minimum ipSAE had the highest mean AP of the scores we compared. That ranking does not tell us which guide would prevent reward hacking.</p>
+    <p>Return to the question of which design to send to the lab. The searches above have no matched binding measurements. We can answer a related question using the <a href="https://doi.org/10.5281/zenodo.15722219">public data from Overath and colleagues</a>. Given a collection of designs that people have already tested, how well would different scores have ranked them?</p>
+    <p>We compared every score on the same <strong>3,488 records across 12 targets</strong>. Of these, 388 had positive binding labels. We ranked designs separately for each target, measured <span class="t" data-t="ap">average precision (AP)</span> and gave every target the same weight.</p>
+    <p>AP rewards placing binders near the top. Suppose the only two binders rank first and fourth. Precision is 1/1 at the first binder and 2/4 at the second, so AP is (1 + 0.5) / 2 = 0.75. When scores tie, we include the entire tied group at once.</p>
+  </div>
+  <figure class="card narrow" id="fig-ap">
+    <div class="fig-title"><small>Figure 7 · interactive</small>AP rewards a ranking that puts binders near the top</div>
+    <div class="hint">Click a rank to mark or unmark it as a binder (filled = binder). The default is the example above.</div>
+    <div id="ap-toy" class="chart"></div>
+    <p class="ap-out" id="ap-out" aria-live="polite"></p>
+    <figcaption><b>Figure 7</b> Toy example, not data: eight designs ranked by a score, best first. At each binder, precision is the share of binders among the designs ranked so far. AP is the mean of those precisions. Ties are not shown here.</figcaption>
+  </figure>
+  <div class="text">
+    <p>Alongside ipTM we tested <strong>minimum ipSAE</strong>, the weaker of two directional interface scores derived from predicted alignment errors. For AF2 with an initial guess we used the negative of its predicted error between chains (−iPAE), so higher always ranks first.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 2</b>Retrospective ranking on a common set of records</div>
+    <div class="scroll-x"><table class="rank">
+      <thead><tr><th>Predictor and score</th><th class="n">Mean AP ↑</th><th class="n">95% interval</th></tr></thead>
+      <tbody>
+        <tr><th>AF3 · min ipSAE</th><td class="n ranking" style="--ap:58.046%">0.580</td><td class="n">0.540–0.648</td></tr>
+        <tr><th>Four-score average</th><td class="n ranking" style="--ap:52.399%">0.524</td><td class="n">0.482–0.611</td></tr>
+        <tr><th>AF3 · ipTM</th><td class="n ranking" style="--ap:51.006%">0.510</td><td class="n">0.473–0.584</td></tr>
+        <tr><th>Boltz-1 · min ipSAE</th><td class="n ranking" style="--ap:45.302%">0.453</td><td class="n">0.406–0.542</td></tr>
+        <tr><th>ColabFold · min ipSAE</th><td class="n ranking" style="--ap:40.018%">0.400</td><td class="n">0.367–0.502</td></tr>
+        <tr><th>AF2 with initial guess · −iPAE</th><td class="n ranking" style="--ap:39.658%">0.397</td><td class="n">0.376–0.456</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Shading shows AP on a 0–1 scale. Intervals resample records within target and label. An AP of 0.580 does not mean 58% of designs will bind.</p>
+  </div>
+  <div class="text">
+    <p><strong>Even for the same structure predictor, the score mattered.</strong> AlphaFold 3 (AF3) reached 0.580 with minimum ipSAE and 0.510 with ipTM. The paired difference was +0.070, with a 95% interval of +0.029 to +0.104.</p>
+    <p>Combining four scores gave 0.524. Its difference from AF3 minimum ipSAE was −0.056, with an interval from −0.108 to +0.010. This particular average showed no clear advantage. Other ways of combining predictions remain open.</p>
+    <p>AF3 never guided the searches in Figure 4. The public score file includes Boltz-1 and lacks Boltz-2 and ESMFold2 predictions. We can say which score ranked this collection best, but we cannot use that ranking to choose a guide that prevents reward hacking.</p>
+  </div>
+  <details><summary>Which records, scores and uncertainty estimates did we use?</summary>
+    <p>The archived <code>final_dataset.csv</code> has 3,676 rows. Removing seven missing labels leaves 3,669 rows with 394 positives across 15 targets. Requiring at least three positives and three negatives per target leaves 3,510 rows. We removed 22 rows missing any of the five individual scores. The same 3,488 rows enter every comparison.</p>
+    <p>We recomputed <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html">average precision</a> by weighting precision at each distinct score threshold by the increase in recall. This avoids ordering tied designs by their position in the file. The values here supersede estimates that allowed different rows per score and broke ties by file order.</p>
+    <p>The four-score average gives equal weight to AF3, Boltz-1 and ColabFold minimum ipSAE and AF2 with initial guess −iPAE. Within each target, we subtracted each score’s mean and divided by its standard deviation before averaging. The second AF3 score, ipTM, is a separate comparison.</p>
+    <p>We held rankings fixed and used 10,000 paired bootstrap draws of records, preserving positive and negative counts within each target. We report percentile intervals, conditional on these targets. Related designs may share errors and experimental protocols vary across sources. The intervals do not estimate uncertainty on a new target. <a href="ranking.py" download>Reproduce Table 2 with Python and NumPy</a>.</p>
+  </details>
+</section>
+
+<!-- ================= TAKEAWAY ================= -->
+<section class="chapter" id="takeaway">
+  <div class="text">
+    <div class="kicker">Takeaway</div>
+    <h2>What would justify spending that lab slot?</h2>
+    <p>I would first check whether the gain survives fixed scoring. Then I would look for agreement on the property that matters. In ProteinHunter, eight paths with a Boltz-2 gain gained fold agreement while losing interface confidence under both outside models. A fold check alone would have missed every one.</p>
+    <p>For a fixed collection like the one tested here, AF3 minimum ipSAE had the highest mean AP among the scores we compared, clearly ahead of every other single score but not of the four-score average. For choosing a search guide, the result is less settled. Removing one target, TrkA, reversed the sign of every guide’s mean audit change; removing any other single target reversed at most one.</p>
+  </div>
+  <div class="callout"><span class="tag">Bottom line</span><strong>A disagreement flags a design worth checking. It cannot establish that binding got worse.</strong> To establish that optimizing a score actually cost us binding, we would need matched assays of the starting and returned designs and a comparable control, all measured under the same conditions.</div>
+</section>
+
+<!-- ================= METHODS ================= -->
+<section class="chapter methods" id="methods">
+  <div class="text">
+    <div class="kicker">Methods &amp; data</div>
+    <h2>What was held fixed?</h2>
+    <p>These experiments use different units. One search can produce many checkpoints and each checkpoint can be evaluated several times. A prediction seed repeats the evaluation of a design. It does not create an additional design.</p>
+  </div>
+  <div class="sheet narrow">
+    <div class="cap"><b>Table 3</b>What each comparison holds fixed</div>
+    <div class="scroll-x"><table>
+      <thead><tr><th>Comparison</th><th>What the measurement compares</th></tr></thead>
+      <tbody>
+        <tr><th>BindCraft 2</th><td>Same start and end designs under logged and fixed scoring.</td></tr>
+        <tr><th>CD45 control</th><td>Each returned design against its own predicted reconstruction. Compare policies at equal calls.</td></tr>
+        <tr><th>Guide exchange</th><td>Shared starts and budgets. The same starting coordinates serve as the geometry reference throughout.</td></tr>
+        <tr><th>ProteinHunter</th><td>Each cycle’s prediction against that cycle’s design. The separate backbone pilot compares two repeat predictions.</td></tr>
+        <tr><th>ProteoCraft</th><td>Chosen replacement versus displaced incumbent. Geometry uses each candidate’s own reference.</td></tr>
+        <tr><th>Binding labels</th><td>All scores rank the same experimentally tested records within each target.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="text">
+    <h3>Download the numbers</h3>
+    <ul class="files">
+      <li><b>Rescoring</b> &nbsp; <a download href="loss-pairs.csv">19 paired losses</a> · <a download href="rescoring.csv">Checkpoint means</a> · <a download href="inputs.csv">AF2 input effects</a></li>
+      <li><b>CD45</b> &nbsp; <a download href="contrasts.csv">Policy differences and intervals</a> · <a download href="geometry.csv">Geometry transitions</a></li>
+      <li><b>Guide comparison</b> &nbsp; <a download href="guide-changes.csv">45 OpenFold3 pairs</a> · <a download href="target-means.csv">Target means by auditor</a> · <a download href="thresholds.csv">Seven-model checks</a></li>
+      <li><b>ProteinHunter</b> &nbsp; <a download href="cycle-changes.csv">180 paired changes</a> · <a download href="cycles.csv">Cycle summaries</a> · <a download href="transfer.csv">Seed sensitivity</a> · <a download href="backbones.csv">Backbone pilot</a></li>
+      <li><b>ProteoCraft</b> &nbsp; <a download href="replacements.csv">Replacements</a> · <a download href="retention.csv">Retention checks</a></li>
+      <li><b>Binding</b> &nbsp; <a href="https://doi.org/10.5281/zenodo.15722219">Overath et al. dataset</a> · <a download href="ranking.csv">AP and paired contrasts</a> · <a download href="ranking.py">Analysis code</a></li>
+    </ul>
+    <p>Figures 1, 3, 4, 5 and 6 plot the values in <code>loss-pairs.csv</code>, <code>contrasts.csv</code>, <code>guide-changes.csv</code>, <code>cycle-changes.csv</code> and <code>cycles.csv</code>; <code>data.js</code> holds the same values for the browser.</p>
+  </div>
+  <details><summary>Reading the data files</summary>
+    <p>In the rescoring summary, <code>external_iptm</code> is Boltz-2 ipTM, median over prediction seeds for each checkpoint before averaging paths. In the AF2 input table, <code>t</code> denotes binder template and <code>g</code> denotes initial guess (1 on, 0 off). Geometry patterns show steps 0, 15 and 30 in order. P means both pass, F both fail, and M one of each.</p>
+    <p>In the guide files, <code>guide_iptm</code> and <code>iptm</code> are signed changes for the guide and evaluator. <code>self_rmsd</code> measures fold and <code>pose_rmsd</code> measures placement. In the threshold file, A is the combined check and B the interface check. The cycle file uses <code>guide</code> for Boltz-2 and <code>fast</code> for ESMFold2-Fast. All three columns are cycle 7 minus cycle 1. The fold and pose counts across all 180 paths (157 and 93) are the <code>fold_improved_both</code> and <code>pose_improved_both</code> columns of <code>cycles.csv</code>. The archive label <code>34_Insulin</code> denotes an insulin receptor fragment. Generation block numbers in the retention file identify groups of runs.</p>
+    <p>AF2 and AF3 denote AlphaFold 2 and 3. OpenFold3 is a separate model. In all geometry comparisons we used corresponding Cα positions, one backbone position per residue.</p>
+  </details>
+  <div class="text"><a class="top" href="#top">↑ Back to the top</a></div>
+</section>
+
+</article>
+</main>
+<div class="tt" id="tt" role="tooltip"></div>
+</body>
+</html>

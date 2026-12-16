@@ -1,0 +1,200 @@
+target,rank,key_1,key_2,key_3,key_4
+egfr,1,all rules,0,,1
+egfr,2,all rules,1,1,1
+egfr,3,all rules,1,0,1
+egfr,4,all rules,1,0,1
+egfr,5,all rules,0,,1
+egfr,6,all rules,1,0,0
+egfr,7,all rules,0,,0
+egfr,8,all rules,1,0,0
+egfr,9,all rules,0,,0
+egfr,10,all rules,1,1,1
+egfr,11,all rules,0,,1
+egfr,12,all rules,1,1,1
+egfr,13,all rules,0,,0
+egfr,14,all rules,1,0,0
+egfr,15,all rules,1,0,1
+egfr,16,all rules,1,0,1
+egfr,17,all rules,1,0,0
+egfr,18,binding,0,,0
+egfr,19,binding,0,,0
+egfr,20,binding,0,,0
+egfr,21,all rules,1,0,0
+egfr,22,all rules,1,1,1
+egfr,23,all rules,1,1,1
+egfr,24,all rules,0,,1
+egfr,25,all rules,0,,1
+egfr,26,all rules,0,,1
+egfr,27,all rules,1,1,1
+egfr,28,all rules,1,0,1
+egfr,29,relaxed,1,1,0
+egfr,30,relaxed,1,1,0
+egfr,31,relaxed,1,0,1
+egfr,32,relaxed,1,0,1
+egfr,33,relaxed,1,0,1
+egfr,34,relaxed,1,1,1
+egfr,35,relaxed,1,0,1
+egfr,36,relaxed,1,0,0
+egfr,37,relaxed,0,,0
+egfr,38,relaxed,0,,0
+egfr,39,relaxed,0,,0
+tnf,1,4,1,25.2,
+tnf,2,3,1,21.1,
+tnf,3,3,1,13.0,
+tnf,4,3,1,9.7,
+tnf,5,3,1,6.6,
+tnf,6,4,1,19.0,
+tnf,7,4,0,17.8,
+tnf,8,4,0,58.6,
+tnf,9,3,0,13.9,
+tnf,10,3,0,11.8,
+tnf,11,3,0,13.0,
+tnf,12,2,1,9.3,
+tnf,13,2,1,6.9,
+tnf,14,2,0,19.7,
+tnf,15,3,0,58.4,
+tnf,16,4,0,45.6,
+tnf,17,4,0,36.5,
+tnf,18,3,0,36.0,
+tnf,19,4,0,34.1,
+tnf,20,3,0,31.3,
+tnf,21,2,0,9.0,
+tnf,22,2,0,7.1,
+tnf,23,4,0,18.6,
+tnf,24,4,0,18.6,
+tnf,25,3,0,12.8,
+tnf,26,3,0,8.1,
+tnf,27,3,0,7.6,
+tnf,28,4,0,40.1,
+tnf,29,4,0,18.2,
+tnf,30,2,0,8.6,
+tnf,31,2,0,7.8,
+tnf,32,2,1,4.8,
+tnf,33,2,0,4.5,
+tnf,34,2,0,3.6,
+tnf,35,2,0,2.8,
+tnf,36,2,0,6.8,
+tnf,37,2,0,6.6,
+tnf,38,2,0,6.5,
+tnf,39,2,0,5.2,
+tnf,40,2,0,5.0,
+glp1r,1,groove,0.8456,,
+glp1r,2,groove,0.8026,,
+glp1r,3,groove,0.7827,,
+glp1r,4,groove,0.7770,,
+glp1r,5,groove,0.7662,,
+glp1r,6,groove,0.7619,,
+glp1r,7,groove,0.7392,,
+glp1r,8,groove,0.7387,,
+glp1r,9,groove,0.7379,,
+glp1r,10,groove,0.7260,,
+glp1r,11,groove,0.7057,,
+glp1r,12,groove,0.6960,,
+glp1r,13,groove,0.6949,,
+glp1r,14,groove,0.6898,,
+glp1r,15,groove,0.6898,,
+glp1r,16,groove,0.6447,,
+glp1r,17,groove,0.6407,,
+glp1r,18,groove,0.6193,,
+glp1r,19,pocket,,,
+glp1r,20,groove,0.6072,,
+glp1r,21,groove,0.6844,,
+glp1r,22,groove,0.6774,,
+glp1r,23,groove,0.6498,,
+glp1r,24,groove,0.6183,,
+glp1r,25,groove,0.6075,,
+glp1r,26,groove,0.6064,,
+glp1r,27,groove,0.6016,,
+glp1r,28,groove,0.5996,,
+glp1r,29,groove,0.5976,,
+glp1r,30,groove,0.5803,,
+glp1r,31,groove,0.5764,,
+glp1r,32,groove,0.5756,,
+glp1r,33,groove,0.5745,,
+glp1r,34,groove,0.5702,,
+glp1r,35,groove,0.5694,,
+glp1r,36,groove,0.5629,,
+glp1r,37,groove,0.5560,,
+glp1r,38,groove,0.5545,,
+glp1r,39,groove,0.5543,,
+glp1r,40,groove,0.5487,,
+tfr1,1,helical,1,,
+tfr1,2,helical,1,,
+tfr1,3,helical,1,,
+tfr1,4,helical,1,,
+tfr1,5,helical,1,,
+tfr1,6,helical,1,,
+tfr1,7,helical,1,,
+tfr1,8,apical,1,,
+tfr1,9,apical,1,,
+tfr1,10,helical,1,,
+tfr1,11,helical,1,,
+tfr1,12,helical,1,,
+tfr1,13,helical,1,,
+tfr1,14,helical,1,,
+tfr1,15,helical,0,,
+tfr1,16,helical,1,,
+tfr1,17,helical,1,,
+tfr1,18,helical,0,,
+tfr1,19,helical,1,,
+tfr1,20,helical,1,,
+tfr1,21,helical,1,,
+tfr1,22,helical,1,,
+tfr1,23,helical,0,,
+tfr1,24,helical,0,,
+tfr1,25,helical,0,,
+tfr1,26,helical,0,,
+tfr1,27,helical,0,,
+tfr1,28,apical,1,,
+tfr1,29,apical,1,,
+tfr1,30,apical,1,,
+tfr1,31,apical,0,,
+tfr1,32,apical,0,,
+tfr1,33,helical,0,,
+tfr1,34,helical,0,,
+tfr1,35,apical,0,,
+tfr1,36,apical,0,,
+tfr1,37,helical,1,,
+tfr1,38,apical,1,,
+tfr1,39,helical,0,,
+tfr1,40,helical,0,,
+pmhc,1,1,0.9314,0,
+pmhc,2,1,0.9254,0,
+pmhc,3,1,0.9244,0,
+pmhc,4,1,0.9144,0,
+pmhc,5,1,0.9130,0,
+pmhc,6,1,0.9097,0,
+pmhc,7,1,0.8979,0,
+pmhc,8,1,0.8976,0,
+pmhc,9,1,0.8952,0,
+pmhc,10,1,0.8927,0,
+pmhc,11,1,0.8919,0,
+pmhc,12,1,0.8903,0,
+pmhc,13,1,0.8858,0,
+pmhc,14,1,0.8858,0,
+pmhc,15,1,0.8853,0,
+pmhc,16,1,0.8834,0,
+pmhc,17,1,0.8826,0,
+pmhc,18,1,0.8811,0,
+pmhc,19,1,0.8795,0,
+pmhc,20,1,0.7947,1,
+pmhc,21,1,0.8795,0,
+pmhc,22,1,0.8785,0,
+pmhc,23,1,0.8773,0,
+pmhc,24,1,0.8763,0,
+pmhc,25,1,0.8761,0,
+pmhc,26,1,0.8745,0,
+pmhc,27,1,0.8732,0,
+pmhc,28,1,0.8720,0,
+pmhc,29,1,0.8696,0,
+pmhc,30,1,0.8694,0,
+pmhc,31,1,0.8676,0,
+pmhc,32,1,0.8667,0,
+pmhc,33,1,0.8664,0,
+pmhc,34,1,0.8651,0,
+pmhc,35,1,0.8642,0,
+pmhc,36,1,0.8619,0,
+pmhc,37,1,0.8604,0,
+pmhc,38,1,0.8555,0,
+pmhc,39,1,0.8545,0,
+pmhc,40,1,0.8511,0,
