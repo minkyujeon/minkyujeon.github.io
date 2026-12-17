@@ -6,8 +6,8 @@
 - title: "Agentic campaign control for high-throughput de novo binder design"
   short: T-REX
   authors: [Minkyu Jeon, Jinyeop Song, Jina Kim, Ellen D. Zhong]
-  venue: bioRxiv 2026
-  year: 2026
+  venue: ICLR 2027
+  year: 2027
   topic: protein
   selected: true
   image: /assets/img/pubs/trex.jpg
@@ -18,6 +18,22 @@
   links:
     - {name: Paper, url: "https://www.biorxiv.org/content/10.64898/2026.09.22.753604v2"}
     - {name: Code, url: "https://github.com/ml-struct-bio/T-REX"}
+
+- title: "Separating signal from noise: A self-distillation approach for amortized heterogeneous cryo-EM reconstruction"
+  short: Self-distillation
+  authors: ["Minkyu Jeon*", "Jeffrey Gu*", Ambri Ma, Serena Yeung-Levy, Vincent Sitzmann, Ellen D. Zhong]
+  venue: ICLR 2027
+  award: MLSB 2025 Oral
+  note: Also presented at the NeurIPS 2025 MLSB Workshop (oral).
+  year: 2027
+  topic: protein
+  selected: true
+  image: /assets/img/pubs/selfdistill.jpg
+  summary: >-
+    Amortized heterogeneous cryo-EM reconstruction with noise-augmented self-distillation: a
+    VICReg loss between the latents of each image and of a noise-augmented re-render.
+  links:
+    - {name: Paper, url: "https://openreview.net/pdf?id=YIvDrdPCo2"}
 
 - title: "CryoHype: Reconstructing a thousand cryo-EM structures with transformer-based hypernetworks"
   short: CryoHype
@@ -58,21 +74,6 @@
     change across its protein family.
   links:
     - {name: Paper, url: "https://arxiv.org/abs/2604.18559"}
-
-- title: "Separating signal from noise: A self-distillation approach for amortized heterogeneous cryo-EM reconstruction"
-  short: Self-distillation
-  authors: ["Minkyu Jeon*", "Jeffrey Gu*", Ambri Ma, Serena Yeung-Levy, Vincent Sitzmann, Ellen D. Zhong]
-  venue: NeurIPS 2025 MLSB Workshop
-  award: Oral
-  year: 2025
-  topic: protein
-  selected: true
-  image: /assets/img/pubs/selfdistill.jpg
-  summary: >-
-    Amortized heterogeneous cryo-EM reconstruction with noise-augmented self-distillation: a
-    VICReg loss between the latents of each image and of a noise-augmented re-render.
-  links:
-    - {name: Paper, url: "https://openreview.net/pdf?id=YIvDrdPCo2"}
 
 - title: "R3eVision: A survey on robust rendering, restoration, and enhancement for 3D low-level vision"
   short: R3eVision

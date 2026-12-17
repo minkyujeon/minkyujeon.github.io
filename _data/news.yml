@@ -1,5 +1,12 @@
 # Newest first. `text` is HTML. The first `home_limit` items (see index.html) show on the home page.
 
+- date: Dec 2026
+  text: >-
+    Two papers accepted to <strong>ICLR 2027</strong>:
+    <a href="https://www.biorxiv.org/content/10.64898/2026.09.22.753604v2">T-REX</a>, agentic campaign
+    control for de novo binder design, and
+    <a href="https://openreview.net/pdf?id=YIvDrdPCo2">self-distillation for amortized heterogeneous
+    cryo-EM reconstruction</a> (also an oral at the NeurIPS 2025 MLSB workshop).
 - date: Sep 2026
   text: >-
     Preprint released: <a href="https://www.biorxiv.org/content/10.64898/2026.09.22.753604v2">T-REX</a>,
