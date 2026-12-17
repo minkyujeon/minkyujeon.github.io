@@ -33,7 +33,7 @@
     Amortized heterogeneous cryo-EM reconstruction with noise-augmented self-distillation: a
     VICReg loss between the latents of each image and of a noise-augmented re-render.
   links:
-    - {name: Paper, url: "https://openreview.net/pdf?id=YIvDrdPCo2"}
+    - {name: Paper, url: "https://openreview.net/forum?id=k6gGotFd64"}
 
 - title: "CryoHype: Reconstructing a thousand cryo-EM structures with transformer-based hypernetworks"
   short: CryoHype
