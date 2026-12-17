@@ -69,4 +69,6 @@ exclude:
   - "data/*.aux"
   - "data/*.log"
   - "data/*.out"
-  - "data/Minkyu_CV_*.pdf"
+  # local CV drafts (the published CVs are Minkyu_CV.pdf and Minkyu_CV_compact.pdf)
+  - "data/Minkyu_CV_0726*.pdf"
+  - "data/Minkyu_CV_2026_*.pdf"
