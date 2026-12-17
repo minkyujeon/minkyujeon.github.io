@@ -19,9 +19,9 @@
     - {name: Paper, url: "https://www.biorxiv.org/content/10.64898/2026.09.22.753604v2"}
     - {name: Code, url: "https://github.com/ml-struct-bio/T-REX"}
 
-- title: "Separating signal from noise: A self-distillation approach for amortized heterogeneous cryo-EM reconstruction"
+- title: "Separating signal from noise: A self-distillation approach for amortized heterogeneous cryo-EM reconstruction (CryoNOO)"
   short: Self-distillation
-  authors: ["Minkyu Jeon*", "Jeffrey Gu*", Ambri Ma, Serena Yeung-Levy, Vincent Sitzmann, Ellen D. Zhong]
+  authors: ["Jeffrey Gu*", "Minkyu Jeon*", Ariana-Dalia Vlad, Ellen D. Zhong]
   venue: ICLR 2027
   award: MLSB 2025 Oral
   note: Also presented at the NeurIPS 2025 MLSB Workshop (oral).
@@ -63,7 +63,7 @@
 
 - title: "ConforNets: Latents-based conformational control in OpenFold3"
   short: ConforNets
-  authors: [Minji Lee, Colin Kalicki, Minkyu Jeon, Aymen Qabel, Alisia Fadini, Mohammed AlQuraishi]
+  authors: ["Minji Lee*", "Colin Kalicki*", Minkyu Jeon, Aymen Qabel, Alisia Fadini, Mohammed AlQuraishi]
   venue: arXiv 2026
   year: 2026
   topic: protein
